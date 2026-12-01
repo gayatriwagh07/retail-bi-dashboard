@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Sales Analysis and Business Intelligence Dashboard</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ivory: '#FAF8F5',
+            stoneline: '#E7E5E4',
+            charcoal: '#1C1917',
+            forest: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              500: '#22C55E',
+              600: '#16A34A',
+              700: '#15803D',
+              800: '#166534',
+              900: '#14532D',
+            },
+            terracotta: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #1C1917 !important; }
+      .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 162, 158, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.7); }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal dark:bg-stone-950 dark:text-stone-100 font-sans antialiased transition-colors duration-200 selection:bg-forest-700 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER: STOREFRONT BRANDING, 5 STAFF TABS & GLOBAL FILTERS        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stoneline dark:border-stone-800 shadow-sm no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Row 1: Title, Navigation Tabs & Quick Utilities -->
+      <div class="py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-stone-100 dark:border-stone-800/80">
+        <!-- Brand & Project Header -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-forest-700 to-forest-600 flex items-center justify-center text-white shadow-md shadow-forest-700/20 shrink-0">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-charcoal dark:text-white">
+                  Retail Sales Analysis and Business Intelligence Dashboard
+                </h1>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-forest-50 text-forest-700 border border-forest-200 dark:bg-forest-950 dark:text-forest-300 dark:border-forest-800">
+                  Live Store Mode
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+                <span class="font-semibold text-forest-700 dark:text-forest-400">Point-of-Sale, Inventory &amp; Sales Analytics</span>
+                <span>•</span>
+                <span>52 Products • 8 Store Departments</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Theme Switcher -->
+          <button onclick="toggleTheme()" aria-label="Switch Theme" class="xl:hidden p-2.5 rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 text-stone-700 dark:text-stone-200 shrink-0">
+            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 5 Intuitive Everyday Retail Tabs -->
+        <nav aria-label="Main Store Navigation" class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-forest-700 text-white shadow-sm transition whitespace-nowrap">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i> BI Intelligence Dashboard
+          </button>
+          <button onclick="switchTab('pos')" id="nav-pos" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:bg-forest-50 hover:text-forest-800 dark:hover:bg-stone-800 transition whitespace-nowrap">
+            <i data-lucide="shopping-cart" class="w-4 h-4 text-forest-700 dark:text-forest-400"></i> Quick Billing &amp; POS
+          </button>
+          <button onclick="switchTab('datahub')" id="nav-datahub" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:bg-forest-50 hover:text-forest-800 dark:hover:bg-stone-800 transition whitespace-nowrap">
+            <i data-lucide="database" class="w-4 h-4 text-sky-600"></i> Business Data Entry &amp; CSV
+          </button>
+          <button onclick="switchTab('stock')" id="nav-stock" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:bg-forest-50 hover:text-forest-800 dark:hover:bg-stone-800 transition whitespace-nowrap">
+            <i data-lucide="package-check" class="w-4 h-4 text-terracotta-600"></i> Stock &amp; Products
+            <span id="nav-low-stock-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-terracotta-100 text-terracotta-700">0</span>
+          </button>
+          <button onclick="switchTab('guide')" id="nav-guide" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:bg-forest-50 hover:text-forest-800 dark:hover:bg-stone-800 transition whitespace-nowrap">
+            <i data-lucide="help-circle" class="w-4 h-4 text-purple-600"></i> How to Use &amp; Architecture
+          </button>
+        </nav>
+
+        <!-- Desktop Theme & Quick POS CTA -->
+        <div class="hidden xl:flex items-center gap-2">
+          <button onclick="switchTab('datahub')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 hover:bg-stone-100 text-charcoal dark:text-stone-200 text-xs font-bold transition">
+            <i data-lucide="plus-square" class="w-3.5 h-3.5 text-sky-600"></i> Add Business Data
+          </button>
+          <button onclick="switchTab('pos')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Sale Bill
+          </button>
+          <button onclick="toggleTheme()" aria-label="Switch Theme" title="Toggle Daylight / Night Mode" class="p-2.5 rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-stone-700 transition">
+            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Global Store Slice Filters (1 to 6 Months, Category, Product) -->
+      <div id="global-filter-bar" class="py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-stone-600 dark:text-stone-400 flex items-center gap-1 mr-1">
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-forest-700"></i> View Sales For:
+          </span>
+
+          <!-- 1 to 6 Months Filter (Synopsis Core Requirement) -->
+          <select id="filter-months" onchange="applyFilters()" aria-label="Select 1 to 6 Month Range" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs font-bold text-charcoal dark:text-stone-100 focus:border-forest-700 focus:outline-none cursor-pointer">
+            <option value="1">Last 1 Month (Dec 2026)</option>
+            <option value="2">Last 2 Months (Nov–Dec 2026)</option>
+            <option value="3">Last 3 Months (Oct–Dec 2026)</option>
+            <option value="4">Last 4 Months (Sep–Dec 2026)</option>
+            <option value="5">Last 5 Months (Aug–Dec 2026)</option>
+            <option value="6" selected>Last 6 Months (Jul–Dec 2026)</option>
+          </select>
+
+          <!-- Category Filter -->
+          <select id="filter-category" onchange="onCategoryFilterChange()" aria-label="Select Category" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:border-forest-700 focus:outline-none cursor-pointer">
+            <option value="all" selected>All 8 Store Categories</option>
+          </select>
+
+          <!-- Payment Mode Filter -->
+          <select id="filter-payment" onchange="applyFilters()" aria-label="Select Payment Mode" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:border-forest-700 focus:outline-none cursor-pointer">
+            <option value="all" selected>All Payment Modes</option>
+            <option value="UPI / QR Scan">UPI / QR Scan</option>
+            <option value="Cash">Cash</option>
+            <option value="Debit / Credit Card">Debit / Credit Card</option>
+          </select>
+
+          <!-- Product Filter -->
+          <select id="filter-product" onchange="applyFilters()" aria-label="Select Product" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:border-forest-700 focus:outline-none cursor-pointer max-w-[230px]">
+            <option value="all" selected>All 52 Products</option>
+          </select>
+
+          <button onclick="resetFilters()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-600 hover:text-charcoal dark:text-stone-400 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Show All
+          </button>
+        </div>
+
+        <!-- Right Status & Export -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-forest-50 dark:bg-forest-950/60 text-forest-800 dark:text-forest-300 border border-forest-200 dark:border-forest-800 text-[11px] font-mono font-bold">
+            <span class="w-2 h-2 rounded-full bg-forest-600"></span>
+            <span id="clean-records-count">0</span> Clean Bills
+          </span>
+          <button onclick="exportFilteredCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stoneline dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-ivory dark:hover:bg-stone-700 text-xs font-bold text-stone-700 dark:text-stone-200 transition shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-forest-700"></i> Download Excel/CSV
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 print-full">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: BI INTELLIGENCE DASHBOARD (KPIs, TARGETS, NET PROFIT, CHARTS)-->
+    <!-- =================================================================== -->
+    <div id="view-dashboard" class="tab-view space-y-6">
+
+      <!-- Business Context Banner (Shows Configured Business Name, Target Attainment & Net Operating Health) -->
+      <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 px-5 py-3.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-forest-50 dark:bg-forest-950 text-forest-700 dark:text-forest-400 flex items-center justify-center shrink-0">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="bi-business-name" class="text-sm font-extrabold text-charcoal dark:text-white">Pune Central Retail Mart</span>
+              <span id="bi-business-branch" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Main Flagship Store • GST Registered</span>
+            </div>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Real-time Business Intelligence powered by your entered sales bills, operating expenses, targets &amp; inventory</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-right">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Period Target Attainment</span>
+            <span id="bi-target-attainment" class="font-mono text-sm font-extrabold text-forest-700 dark:text-forest-400">0.0% of ₹0 Target</span>
+          </div>
+          <button onclick="switchTab('datahub')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold transition">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Edit Store Targets &amp; Expenses
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Executive BI KPI Cards -->
+      <section aria-label="Store Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- KPI 1: Total Sales -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Total Revenue (₹)</span>
+            <div class="w-8 h-8 rounded-xl bg-forest-50 dark:bg-forest-950 text-forest-700 dark:text-forest-400 flex items-center justify-center">
+              <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-baseline justify-between gap-1.5">
+            <h2 id="kpi-total-sales" class="text-xl font-extrabold font-mono tracking-tight text-charcoal dark:text-white">₹0</h2>
+            <span id="kpi-mom-badge" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-forest-50 text-forest-700 dark:bg-forest-950 dark:text-forest-300">
+              +0.0% MoM
+            </span>
+          </div>
+          <p id="kpi-sales-sub" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-mono">Exact: ₹0</p>
+        </div>
+
+        <!-- KPI 2: Gross Margin Profit -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Gross Profit</span>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-baseline justify-between gap-1.5">
+            <h2 id="kpi-gross-profit" class="text-xl font-extrabold font-mono tracking-tight text-charcoal dark:text-white">₹0</h2>
+            <span id="kpi-profit-margin" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0.0%</span>
+          </div>
+          <p id="kpi-avg-order" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">Avg Bill: ₹0</p>
+        </div>
+
+        <!-- KPI 3: Net Profit After Operating Expenses -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Net Operating Profit</span>
+            <div class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-baseline justify-between gap-1.5">
+            <h2 id="kpi-net-profit" class="text-xl font-extrabold font-mono tracking-tight text-charcoal dark:text-white">₹0</h2>
+            <span id="kpi-net-margin" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">0.0% Net</span>
+          </div>
+          <p id="kpi-opex-sub" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">After ₹0 OpEx</p>
+        </div>
+
+        <!-- KPI 4: Best-Selling Product -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Star Product</span>
+            <div class="w-8 h-8 rounded-xl bg-terracotta-50 dark:bg-amber-950 text-terracotta-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5">
+            <h2 id="kpi-best-product" class="text-sm font-extrabold text-charcoal dark:text-white truncate" title="">—</h2>
+          </div>
+          <p id="kpi-best-product-sub" class="mt-1.5 text-[11px] font-mono text-forest-700 dark:text-forest-400 font-bold">0 units • ₹0</p>
+        </div>
+
+        <!-- KPI 5: Top Category -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Top Category</span>
+            <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="tags" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5">
+            <h2 id="kpi-top-category" class="text-sm font-extrabold text-charcoal dark:text-white truncate">—</h2>
+          </div>
+          <p id="kpi-top-category-sub" class="mt-1.5 text-[11px] font-mono text-terracotta-600 dark:text-amber-400 font-bold">0.0% share • ₹0</p>
+        </div>
+
+        <!-- KPI 6: Units Sold & Total Bills -->
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Units &amp; Bills</span>
+            <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 flex items-center justify-center">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-baseline justify-between gap-1.5">
+            <h2 id="kpi-total-units" class="text-xl font-extrabold font-mono tracking-tight text-charcoal dark:text-white">0</h2>
+            <span id="kpi-total-orders" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+              0 bills
+            </span>
+          </div>
+          <p id="kpi-basket-size" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Avg 0.0 items / bill</p>
+        </div>
+      </section>
+
+      <!-- Row 2: 1–6 Month Sales Trend Line Graph (8 cols) + Category-Wise Pie/Doughnut (4 cols) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 1–6 Month Sales Trend Line Graph -->
+        <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-charcoal dark:text-white">1–6 Month Sales Trend Line Graph</h3>
+                <span id="trend-window-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-forest-50 text-forest-700 border border-forest-200 dark:bg-forest-950 dark:text-forest-300 dark:border-forest-800">6 Months</span>
+              </div>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Monthly revenue &amp; unit volume trajectory with optional next-month forecast</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-ivory dark:bg-stone-800 p-1 border border-stoneline dark:border-stone-700">
+                <button id="btn-metric-sales" onclick="setTrendMetric('sales')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm transition">Sales (₹)</button>
+                <button id="btn-metric-units" onclick="setTrendMetric('units')" class="px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition">Units Sold</button>
+              </div>
+              <button id="btn-ml-forecast" onclick="toggleMLForecast()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta-50 dark:bg-amber-950/60 text-terracotta-700 dark:text-amber-300 border border-terracotta-100 dark:border-amber-800 text-xs font-bold transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Next-Month Forecast: ON
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full h-[290px]">
+            <canvas id="chart-monthly-trend"></canvas>
+          </div>
+        </div>
+
+        <!-- Category-Wise Pie / Doughnut Chart (4 cols) -->
+        <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-charcoal dark:text-white">Category-Wise Share</h3>
+                <p class="text-xs text-stone-500 dark:text-stone-400">Sales split across 8 departments</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-ivory dark:bg-stone-800 p-1 border border-stoneline dark:border-stone-700 shrink-0">
+                <button id="btn-cat-doughnut" onclick="setCategoryChartType('doughnut')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm">Ring</button>
+                <button id="btn-cat-pie" onclick="setCategoryChartType('pie')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-600 dark:text-stone-300">Pie</button>
+              </div>
+            </div>
+            <div class="relative w-full h-[185px]">
+              <canvas id="chart-category-pie"></canvas>
+            </div>
+          </div>
+          <div id="category-legend-list" class="space-y-1.5 mt-3 pt-3 border-t border-stone-100 dark:border-stone-800 max-h-[125px] overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 3: Month-Wise Sales, Profit & Target Comparison + Payment Channel Mix + Top 10 Products + 8-Category Matrix -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Month-Wise Sales vs Profit vs Target Grouped Bar Graph (8 cols) -->
+        <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-charcoal dark:text-white">Month-Wise Sales, Gross Profit &amp; Store Target</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">Target vs Actual</span>
+              </div>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Side-by-side month-wise Total Sales (₹), Gross Profit (₹), and Monthly Sales Target (₹)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-500 dark:text-stone-400">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-forest-700"></span> Sales</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-terracotta-600"></span> Profit</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500"></span> Target</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[270px]">
+            <canvas id="chart-month-wise-bar"></canvas>
+          </div>
+        </div>
+
+        <!-- Payment Mode & Customer Channel Intelligence (4 cols) -->
+        <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-charcoal dark:text-white">Payment Mode &amp; Channel Split</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mb-3">Revenue share across UPI, Cash, and Card checkouts</p>
+            <div class="relative w-full h-[175px]">
+              <canvas id="chart-payment-mix"></canvas>
+            </div>
+          </div>
+          <div id="payment-breakdown-list" class="space-y-2 mt-3 pt-3 border-t border-stone-100 dark:border-stone-800 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-charcoal dark:text-white">Product-Wise Sales Ranking (Top 10 of 52 Items)</h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Top 10 revenue-generating items across your 52-product store catalog</p>
+            </div>
+            <span class="text-xs font-mono text-stone-400">Ranked by Sales (₹)</span>
+          </div>
+          <div class="relative w-full h-[310px]">
+            <canvas id="chart-product-bar"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between">
+          <div class="mb-3">
+            <h3 class="text-base font-extrabold text-charcoal dark:text-white">8-Category Sales &amp; Profit Margin Matrix</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Compare revenue, units sold, and profit margin across all 8 departments</p>
+          </div>
+          <div class="overflow-x-auto max-h-[310px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-stoneline dark:border-stone-800 text-[10px] font-bold uppercase text-stone-500">
+                  <th class="py-2 pr-2">Category</th>
+                  <th class="py-2 px-2 text-right">Units</th>
+                  <th class="py-2 px-2 text-right">Sales (₹)</th>
+                  <th class="py-2 pl-2 text-right">Margin</th>
+                </tr>
+              </thead>
+              <tbody id="category-matrix-tbody" class="divide-y divide-stone-100 dark:divide-stone-800">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 4: Plain-English Business Insights & Actionable Store Alerts -->
+      <section class="rounded-2xl bg-gradient-to-br from-forest-50 via-white to-terracotta-50 dark:from-stone-900 dark:via-stone-900 dark:to-stone-800 border border-forest-200 dark:border-stone-700 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-forest-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-charcoal dark:text-white">Smart Store Insights &amp; Daily Action Tips</h3>
+              <p class="text-xs text-stone-600 dark:text-stone-400">Plain-English recommendations to help your sales staff boost daily store revenue</p>
+            </div>
+          </div>
+          <button onclick="copyExecutiveSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stoneline dark:border-stone-700 text-xs font-bold text-charcoal dark:text-stone-200 hover:bg-ivory transition shadow-sm self-start md:self-auto">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-forest-700"></i> Copy Store Summary
+          </button>
+        </div>
+
+        <div id="business-insights-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Row 5: ABC / Pareto Business Intelligence Matrix (80/20 Revenue Classification) -->
+      <section class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-extrabold text-charcoal dark:text-white">ABC / Pareto Inventory &amp; Revenue Intelligence</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950 dark:text-purple-300 dark:border-purple-800">80/20 BI Classification</span>
+            </div>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Automatically classifies your catalog into Class A (Top 80% Revenue Drivers), Class B (Next 15%), and Class C (Long-Tail 5%)</p>
+          </div>
+          <div id="abc-summary-pills" class="flex flex-wrap items-center gap-2 text-xs font-mono font-bold">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[280px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-ivory dark:bg-stone-800 border-b border-stoneline dark:border-stone-700 text-[10px] font-bold uppercase text-stone-500">
+              <tr>
+                <th class="py-2.5 px-3">BI Class</th>
+                <th class="py-2.5 px-3">Product Name</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3 text-right">Units Sold</th>
+                <th class="py-2.5 px-3 text-right">Revenue (₹)</th>
+                <th class="py-2.5 px-3 text-right">Profit (₹)</th>
+                <th class="py-2.5 px-3 text-right">Cumulative Share</th>
+              </tr>
+            </thead>
+            <tbody id="abc-matrix-tbody" class="divide-y divide-stone-100 dark:divide-stone-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: QUICK BILLING & POS (EVERYDAY SALESPERSON COUNTER SCREEN)    -->
+    <!-- =================================================================== -->
+    <div id="view-pos" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Product Shelf Grid (7 cols) -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-charcoal dark:text-white">Quick Billing &amp; Point-of-Sale Counter</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Tap any product card to add it to the customer's bill — stock &amp; BI charts update live</p>
+            </div>
+            <div class="relative w-full sm:w-56">
+              <input type="text" id="pos-search" oninput="renderPOSGrid()" placeholder="Search SKU or item..." class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="pos-category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[540px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right: Customer Bill Receipt & Recent Sales (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-stone-100 dark:border-stone-800">
+              <div>
+                <h3 class="text-base font-extrabold text-charcoal dark:text-white">Current Customer Bill</h3>
+                <p class="text-xs text-stone-500 dark:text-stone-400">Adjust quantities, select payment mode &amp; checkout</p>
+              </div>
+              <button onclick="clearPOSCart()" class="text-xs font-bold text-rose-600 hover:underline">Clear Bill</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 mb-1">Bill Date</label>
+                <input type="date" id="pos-bill-date" value="2026-12-02" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-2.5 py-1.5 text-xs font-mono font-bold text-charcoal dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 mb-1">Payment Mode</label>
+                <select id="pos-payment-mode" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-2.5 py-1.5 text-xs font-bold text-charcoal dark:text-white">
+                  <option value="UPI / QR Scan">UPI / QR Scan</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Debit / Credit Card">Debit / Credit Card</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <input type="text" id="pos-customer-info" placeholder="Customer Name / Mobile (Optional)" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs text-charcoal dark:text-white" />
+            </div>
+
+            <div id="pos-cart-items" class="space-y-2 max-h-[240px] overflow-y-auto pr-1 mb-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="rounded-xl bg-ivory dark:bg-stone-800 p-3.5 border border-stoneline dark:border-stone-700 space-y-1.5 mb-4">
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>Total Items</span>
+                <span id="pos-total-items" class="font-mono font-bold text-charcoal dark:text-white">0 items</span>
+              </div>
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>Estimated Bill Profit</span>
+                <span id="pos-bill-profit" class="font-mono font-bold text-forest-700 dark:text-forest-400">₹0</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-charcoal dark:text-white pt-1.5 border-t border-stone-200 dark:border-stone-700">
+                <span>Grand Total</span>
+                <span id="pos-grand-total" class="font-mono text-forest-700 dark:text-forest-400">₹0</span>
+              </div>
+            </div>
+
+            <button onclick="completePOSSale()" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-extrabold shadow-md shadow-forest-700/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Complete Sale &amp; Update BI Dashboard
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-5 shadow-sm">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2.5">Latest Completed Bills</h4>
+            <div id="pos-recent-bills" class="space-y-1 text-xs">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: STOCK & PRODUCTS (INVENTORY & CATALOG MANAGER)               -->
+    <!-- =================================================================== -->
+    <div id="view-stock" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Add New Store Product Form (4 cols) -->
+        <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm self-start">
+          <div class="flex items-center gap-3 pb-4 mb-4 border-b border-stone-100 dark:border-stone-800">
+            <div class="w-10 h-10 rounded-xl bg-forest-700 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="package-plus" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-charcoal dark:text-white">Add New Store Product</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400">List new items directly into your catalog &amp; POS counter</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleAddNewProduct(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Product Name *</label>
+              <input type="text" id="new-prod-name" required placeholder="e.g., Organic Honey 500g" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Department / Category *</label>
+              <select id="new-prod-category" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none">
+                <option value="Groceries & Staples">Groceries &amp; Staples</option>
+                <option value="Dairy & Bakery">Dairy &amp; Bakery</option>
+                <option value="Beverages & Snacks">Beverages &amp; Snacks</option>
+                <option value="Personal Care & Beauty">Personal Care &amp; Beauty</option>
+                <option value="Household & Cleaning">Household &amp; Cleaning</option>
+                <option value="Electronics & Accessories">Electronics &amp; Accessories</option>
+                <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                <option value="Stationery & Office">Stationery &amp; Office</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Selling Price (₹) *</label>
+                <input type="number" id="new-prod-price" min="1" required placeholder="299" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Unit Cost (₹) *</label>
+                <input type="number" id="new-prod-cost" min="1" required placeholder="210" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Opening Shelf Stock *</label>
+              <input type="number" id="new-prod-stock" min="1" value="25" required class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Save Product to Store Catalog
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Complete Store Inventory Table (8 cols) -->
+        <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-stoneline dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-charcoal dark:text-white">Store Product Catalog &amp; Stock Levels (<span id="stock-total-count">52</span> Items)</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Monitor unit margins, revenue per SKU, and restock low shelves in 1 click</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="Search SKU or name..." class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-1.5 text-xs text-charcoal dark:text-white" />
+              <select id="stock-category-filter" onchange="renderStockTable()" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-2.5 py-1.5 text-xs font-semibold text-charcoal dark:text-white">
+                <option value="all">All 8 Categories</option>
+              </select>
+              <select id="stock-status-filter" onchange="renderStockTable()" class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-2.5 py-1.5 text-xs font-semibold text-charcoal dark:text-white">
+                <option value="all">All Stock</option>
+                <option value="low">Low Stock (≤ 10)</option>
+                <option value="healthy">Healthy Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[540px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10 bg-ivory dark:bg-stone-800 border-b border-stoneline dark:border-stone-700 text-[10px] font-bold uppercase text-stone-500">
+                <tr>
+                  <th class="py-3 px-4">Product &amp; SKU</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4 text-right">Cost / Price</th>
+                  <th class="py-3 px-4 text-right">Margin</th>
+                  <th class="py-3 px-4 text-right">Total Sales</th>
+                  <th class="py-3 px-4 text-center">Shelf Stock</th>
+                  <th class="py-3 px-4 text-right">Quick Restock</th>
+                </tr>
+              </thead>
+              <tbody id="stock-tbody" class="divide-y divide-stone-100 dark:divide-stone-800">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: BUSINESS DATA ENTRY, EXPENSE/TARGET CONFIG & CSV CLEANING    -->
+    <!-- =================================================================== -->
+    <div id="view-datahub" class="tab-view hidden space-y-6">
+
+      <!-- Section A: Store Profile, Monthly Revenue Targets & Operating Expenses -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+          <div class="flex items-center gap-3 pb-4 mb-4 border-b border-stone-100 dark:border-stone-800">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-charcoal dark:text-white">Store Profile, Targets &amp; Monthly Expenses</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Used to compute Net Operating Profit &amp; Target Attainment in BI Dashboard</p>
+            </div>
+          </div>
+
+          <form onsubmit="saveBusinessSettings(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Retail Business / Shop Name *</label>
+              <input type="text" id="cfg-business-name" required value="Pune Central Retail Mart" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Branch / Location &amp; Tax Note</label>
+              <input type="text" id="cfg-business-branch" value="Main Flagship Store • GST Registered" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Monthly Sales Target (₹) *</label>
+                <input type="number" id="cfg-monthly-target" min="1000" required value="45000" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Monthly Fixed OpEx (₹) *</label>
+                <input type="number" id="cfg-monthly-opex" min="0" required value="6500" title="Rent, Staff Salaries, Electricity & Packaging per month" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+              </div>
+            </div>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">
+              * Monthly Fixed OpEx covers shop rent, staff salary, electricity &amp; packaging so the BI Dashboard calculates true Net Profit.
+            </p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i> Save Business Profile &amp; Recalculate BI
+            </button>
+          </form>
+        </div>
+
+        <!-- Section B: Single / Historical Sales Record Entry Form (7 cols) -->
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-stone-100 dark:border-stone-800">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-forest-700 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-charcoal dark:text-white">Manual Sales &amp; Invoice Data Entry</h2>
+                <p class="text-xs text-stone-500 dark:text-stone-400">Add past or current store invoices directly — pick from catalog or enter any custom item</p>
+              </div>
+            </div>
+            <button onclick="startFreshEmptyWorkspace()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-[11px] font-bold transition self-start sm:self-auto">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Demo Bills (Start Fresh)
+            </button>
+          </div>
+
+          <form onsubmit="handleManualSaleEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Invoice / Bill Date *</label>
+              <input type="date" id="entry-date" required value="2026-12-02" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Quick-Fill From Catalog</label>
+              <select id="entry-catalog-picker" onchange="autofillManualEntryFromCatalog()" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none">
+                <option value="">-- Custom / Type Manually --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Department / Category *</label>
+              <select id="entry-category" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none">
+                <option value="Groceries & Staples">Groceries &amp; Staples</option>
+                <option value="Dairy & Bakery">Dairy &amp; Bakery</option>
+                <option value="Beverages & Snacks">Beverages &amp; Snacks</option>
+                <option value="Personal Care & Beauty">Personal Care &amp; Beauty</option>
+                <option value="Household & Cleaning">Household &amp; Cleaning</option>
+                <option value="Electronics & Accessories">Electronics &amp; Accessories</option>
+                <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                <option value="Stationery & Office">Stationery &amp; Office</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-1">
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Product / Item Name *</label>
+              <input type="text" id="entry-product" required placeholder="e.g., Basmati Rice 5kg" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Quantity Sold *</label>
+              <input type="number" id="entry-qty" min="1" value="2" required class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Unit Selling Price (₹) *</label>
+              <input type="number" id="entry-price" min="1" required placeholder="649" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono font-bold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Unit Cost Price (₹)</label>
+              <input type="number" id="entry-cost" min="0" placeholder="Auto (68%)" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-mono text-charcoal dark:text-white focus:border-forest-700 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Payment Mode</label>
+              <select id="entry-payment" class="w-full rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-charcoal dark:text-white focus:border-forest-700 focus:outline-none">
+                <option value="UPI / QR Scan">UPI / QR Scan</option>
+                <option value="Cash">Cash</option>
+                <option value="Debit / Credit Card">Debit / Credit Card</option>
+              </select>
+            </div>
+
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Record to BI
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Section C: Bulk Excel/CSV Upload & Automated ETL Cleaning -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Upload Excel/CSV File (6 cols) -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-stone-100 dark:border-stone-800">
+              <div class="w-10 h-10 rounded-xl bg-forest-700 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-charcoal dark:text-white">Bulk Import Store Sales Spreadsheet (.CSV)</h2>
+                <p class="text-xs text-stone-500 dark:text-stone-400">Upload existing sales records from Excel/POS — dirty rows are cleaned automatically</p>
+              </div>
+            </div>
+
+            <label for="csv-uploader" class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 dark:border-stone-700 hover:border-forest-700 rounded-2xl p-6 text-center cursor-pointer bg-ivory/80 dark:bg-stone-800/40 transition">
+              <i data-lucide="upload-cloud" class="w-9 h-9 text-forest-700 dark:text-forest-400 mb-2"></i>
+              <span class="text-sm font-extrabold text-charcoal dark:text-white">Click Here to Choose a .CSV File</span>
+              <span class="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-md">
+                Columns: <code class="font-mono text-forest-700 dark:text-forest-400 font-semibold">Date, Product, Category, Quantity, Unit_Price, Payment_Mode</code>
+              </span>
+              <input type="file" id="csv-uploader" accept=".csv" onchange="handleCSVUpload(event)" class="hidden" />
+            </label>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="loadDefaultSixMonthDataset(true)" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Load 6-Month Demo Store Data
+              </button>
+              <button onclick="downloadSampleCSVTemplate()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stoneline dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-ivory text-xs font-bold text-charcoal dark:text-stone-200 transition">
+                <i data-lucide="file-down" class="w-4 h-4 text-terracotta-600"></i> Download Sample CSV Template
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Automated Data Cleaning & Preparation Report (6 cols) -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-stone-100 dark:border-stone-800">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-terracotta-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-charcoal dark:text-white">Automatic Data Cleaning Summary</h2>
+                  <p class="text-xs text-stone-500 dark:text-stone-400">Fixes blank entries, zero quantities &amp; duplicate bills before charting</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-forest-50 text-forest-700 border border-forest-200">Verified Clean</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div class="rounded-xl bg-ivory dark:bg-stone-800 p-3 border border-stoneline dark:border-stone-700">
+                <span class="text-[11px] font-bold text-stone-500 block">Raw Rows Read</span>
+                <span id="etl-raw-count" class="text-lg font-extrabold font-mono text-charcoal dark:text-white mt-0.5 block">0</span>
+              </div>
+              <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 p-3 border border-amber-200 dark:border-amber-800">
+                <span class="text-[11px] font-bold text-amber-800 dark:text-amber-400 block">Blank / Bad Rows</span>
+                <span id="etl-null-count" class="text-lg font-extrabold font-mono text-amber-700 dark:text-amber-300 mt-0.5 block">0</span>
+              </div>
+              <div class="rounded-xl bg-rose-50/80 dark:bg-rose-950/30 p-3 border border-rose-200 dark:border-rose-800">
+                <span class="text-[11px] font-bold text-rose-800 dark:text-rose-400 block">Duplicates Fixed</span>
+                <span id="etl-dup-count" class="text-lg font-extrabold font-mono text-rose-700 dark:text-rose-300 mt-0.5 block">0</span>
+              </div>
+              <div class="rounded-xl bg-forest-50 dark:bg-forest-950/40 p-3 border border-forest-200 dark:border-forest-800">
+                <span class="text-[11px] font-bold text-forest-800 dark:text-forest-400 block">Clean Store Bills</span>
+                <span id="etl-clean-count" class="text-lg font-extrabold font-mono text-forest-700 dark:text-forest-300 mt-0.5 block">0</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-charcoal text-stone-200 p-3.5 font-mono text-xs space-y-1.5 border border-stone-800">
+              <div class="flex items-center justify-between text-stone-400 pb-1.5 border-b border-stone-800">
+                <span>data_cleaning_audit.log</span>
+                <span id="etl-source-label" class="text-forest-400">Source: Store Dataset</span>
+              </div>
+              <div id="etl-log-lines" class="space-y-1 text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section D: Live Sales Ledger Table (Inspect, Search & Delete Any Record) -->
+      <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-stoneline dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-charcoal dark:text-white">Complete Store Sales Ledger (<span id="ledger-total-count">0</span> Records)</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Every entered bill, POS checkout, and CSV row feeding your Business Intelligence Dashboard</p>
+          </div>
+          <input type="text" id="ledger-search" oninput="renderSalesLedger()" placeholder="Search bill ID, product, date, or category..." class="rounded-xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 px-3 py-2 text-xs text-charcoal dark:text-white focus:border-forest-700 focus:outline-none min-w-[240px]" />
+        </div>
+        <div class="overflow-x-auto max-h-[420px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 z-10 bg-ivory dark:bg-stone-800 border-b border-stoneline dark:border-stone-700 text-[10px] font-bold uppercase text-stone-500">
+              <tr>
+                <th class="py-3 px-4">Bill ID</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Product</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4 text-right">Qty</th>
+                <th class="py-3 px-4 text-right">Unit Price</th>
+                <th class="py-3 px-4 text-right">Total Sales</th>
+                <th class="py-3 px-4 text-right">Profit</th>
+                <th class="py-3 px-4">Payment</th>
+                <th class="py-3 px-4 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-stone-100 dark:divide-stone-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: HOW TO USE (STAFF GUIDE) & ZCOER PROJECT ARCHITECTURE        -->
+    <!-- =================================================================== -->
+    <div id="view-guide" class="tab-view hidden space-y-6">
+
+      <!-- Real-Life Store Staff & Manager Everyday Guide -->
+      <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-5 border-b border-stone-100 dark:border-stone-800">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-forest-50 text-forest-700 border border-forest-200">Everyday Retail User Guide</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-charcoal dark:text-white mt-2">How Any Store Salesperson or Manager Uses This App in Real Life</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">No technical or coding knowledge required — built for real shop counters, showrooms, and retail managers</p>
+          </div>
+          <button onclick="switchTab('pos')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm self-start md:self-auto">
+            <i data-lucide="play" class="w-4 h-4"></i> Try Live Counter Billing Now
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-ivory dark:bg-stone-800/70 border border-stoneline dark:border-stone-700 p-5">
+            <div class="w-9 h-9 rounded-xl bg-forest-700 text-white font-mono font-extrabold text-sm flex items-center justify-center mb-3">01</div>
+            <h3 class="text-sm font-extrabold text-charcoal dark:text-white">At the Billing Counter (Salesperson)</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
+              Open <strong>Quick Billing &amp; POS</strong>. When a customer buys items, simply tap the product cards, adjust quantity with <strong>+ / −</strong>, select <strong>UPI / Cash / Card</strong>, and tap <strong>Complete Sale</strong>.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-ivory dark:bg-stone-800/70 border border-stoneline dark:border-stone-700 p-5">
+            <div class="w-9 h-9 rounded-xl bg-terracotta-600 text-white font-mono font-extrabold text-sm flex items-center justify-center mb-3">02</div>
+            <h3 class="text-sm font-extrabold text-charcoal dark:text-white">Checking Stock &amp; Restocking (Staff)</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
+              Every sale automatically reduces stock. Open <strong>Stock &amp; Products</strong> to spot amber <strong>Low Stock</strong> warnings and click <strong>+10 Restock</strong> when new boxes arrive, or add new store items anytime.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-ivory dark:bg-stone-800/70 border border-stoneline dark:border-stone-700 p-5">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white font-mono font-extrabold text-sm flex items-center justify-center mb-3">03</div>
+            <h3 class="text-sm font-extrabold text-charcoal dark:text-white">Reviewing 1–6 Month Sales (Manager)</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
+              Open <strong>Store Dashboard</strong> and use the top dropdown to switch between <strong>Last 1 Month</strong> up to <strong>Last 6 Months</strong>. Instantly see Total Sales, Best-Selling Products, Category Pie Charts, and next-month ML forecast.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-ivory dark:bg-stone-800/70 border border-stoneline dark:border-stone-700 p-5">
+            <div class="w-9 h-9 rounded-xl bg-purple-600 text-white font-mono font-extrabold text-sm flex items-center justify-center mb-3">04</div>
+            <h3 class="text-sm font-extrabold text-charcoal dark:text-white">Importing Old Excel Sheets (Owner)</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
+              Already have sales in Excel? Save as <strong>.CSV</strong> and upload in <strong>Upload CSV &amp; Data Cleaning</strong>. The system cleans blank rows/duplicates automatically and exports clean reports for accounting.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synopsis Section 9: 7-Stage System Architecture Diagram -->
+      <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+        <div class="text-center max-w-2xl mx-auto mb-5">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-forest-50 text-forest-700 border border-forest-200">Synopsis Section 9 • System Architecture / Data Flow</span>
+          <h3 class="text-lg font-extrabold text-charcoal dark:text-white mt-2">Retail Sales Analysis &amp; Business Intelligence Data Pipeline</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+          <div onclick="switchTab('datahub')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-forest-700 transition">
+            <span class="text-[10px] font-mono font-extrabold text-forest-700">STAGE 01</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">RETAIL SALES DATA</h4>
+            <p class="text-[11px] text-stone-500 mt-1">Excel / CSV Dataset &amp; Live POS</p>
+          </div>
+          <div onclick="switchTab('datahub')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-terracotta-600 transition">
+            <span class="text-[10px] font-mono font-extrabold text-terracotta-600">STAGE 02</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">DATA CLEANING &amp; PREPARATION</h4>
+            <p class="text-[11px] text-stone-500 mt-1">Null removal &amp; deduplication</p>
+          </div>
+          <div onclick="switchTab('stock')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-sky-600 transition">
+            <span class="text-[10px] font-mono font-extrabold text-sky-600">STAGE 03</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">DATA ANALYSIS</h4>
+            <p class="text-[11px] text-stone-500 mt-1">Monthly • Product • Category</p>
+          </div>
+          <div onclick="switchTab('dashboard')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-purple-600 transition">
+            <span class="text-[10px] font-mono font-extrabold text-purple-600">STAGE 04</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">KPI CALCULATION</h4>
+            <p class="text-[11px] text-stone-500 mt-1">Total Sales • Avg • Best-Sellers</p>
+          </div>
+          <div onclick="switchTab('dashboard')" class="cursor-pointer rounded-2xl border-2 border-forest-600 bg-forest-50/70 dark:bg-forest-950/40 p-4">
+            <span class="text-[10px] font-mono font-extrabold text-forest-700">STAGE 05</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">BI DASHBOARD</h4>
+            <p class="text-[11px] text-stone-600 dark:text-stone-300 mt-1">Interactive Store Workspace</p>
+          </div>
+          <div onclick="switchTab('dashboard')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-forest-700 transition">
+            <span class="text-[10px] font-mono font-extrabold text-forest-700">STAGE 06</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">VISUALIZATION</h4>
+            <p class="text-[11px] text-stone-500 mt-1">1–6M Line • Bar/Pie • KPIs</p>
+          </div>
+          <div onclick="switchTab('dashboard')" class="cursor-pointer rounded-2xl border border-stoneline dark:border-stone-700 bg-ivory dark:bg-stone-800 p-4 hover:border-terracotta-600 transition">
+            <span class="text-[10px] font-mono font-extrabold text-terracotta-600">STAGE 07</span>
+            <h4 class="text-xs font-extrabold text-charcoal dark:text-white mt-1">BUSINESS INSIGHTS</h4>
+            <p class="text-[11px] text-stone-500 mt-1">Decision-Making &amp; ML Forecast</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZCOER Pune Academic Team & Guide Credits -->
+      <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-6 shadow-sm">
+        <div class="border-b border-stone-100 dark:border-stone-800 pb-4 mb-4">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-forest-700 dark:text-forest-400">Zeal Education Society's</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-charcoal dark:text-white">ZEAL COLLEGE OF ENGINEERING &amp; RESEARCH, PUNE-41</h3>
+          <p class="text-xs text-stone-500 dark:text-stone-400">Department of Electronics and Computer Engineering • Project Based Learning (PBL)</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-stoneline dark:border-stone-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-ivory dark:bg-stone-800 text-stone-500 uppercase text-[11px]">
+                  <th class="py-2.5 px-4">Sr. No.</th>
+                  <th class="py-2.5 px-4">Name of Student</th>
+                  <th class="py-2.5 px-4">Roll No.</th>
+                  <th class="py-2.5 px-4">ZPRN</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+                <tr>
+                  <td class="py-2.5 px-4 font-mono">1</td>
+                  <td class="py-2.5 px-4 font-bold text-charcoal dark:text-white">Gayatri Wagh</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                </tr>
+                <tr class="bg-forest-50/50 dark:bg-forest-950/30">
+                  <td class="py-2.5 px-4 font-mono">2</td>
+                  <td class="py-2.5 px-4 font-bold text-charcoal dark:text-white">Nabha Lokhande</td>
+                  <td class="py-2.5 px-4 font-mono font-bold text-forest-700 dark:text-forest-400">EC2124</td>
+                  <td class="py-2.5 px-4 font-mono font-bold text-forest-700 dark:text-forest-400">125UEC1126</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-mono">3</td>
+                  <td class="py-2.5 px-4 font-bold text-charcoal dark:text-white">Gayatri Shinde</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-mono">4</td>
+                  <td class="py-2.5 px-4 font-bold text-charcoal dark:text-white">Shreya Bandgar</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                  <td class="py-2.5 px-4 font-mono text-stone-400">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="rounded-xl bg-ivory dark:bg-stone-800 p-4 border border-stoneline dark:border-stone-700">
+              <span class="text-[11px] font-bold uppercase text-stone-500 block">Project Guide</span>
+              <span class="text-sm font-extrabold text-charcoal dark:text-white mt-0.5 block">Prof. Sana A. Metkari</span>
+            </div>
+            <div class="rounded-xl bg-ivory dark:bg-stone-800 p-4 border border-stoneline dark:border-stone-700">
+              <span class="text-[11px] font-bold uppercase text-stone-500 block">Head of Department (HOD)</span>
+              <span class="text-sm font-extrabold text-charcoal dark:text-white mt-0.5 block">Dr. Mahesh S. Navale</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: POS COUNTER, INVENTORY, ETL, CHARTS & ML FORECAST  -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY_RECORDS = 'retailpulse_zcoer_v4_52skus_records';
+    const STORAGE_KEY_CATALOG = 'retailpulse_zcoer_v4_52skus_catalog';
+    const STORAGE_KEY_ETL = 'retailpulse_zcoer_v4_52skus_etl';
+    const STORAGE_KEY_THEME = 'retailpulse_zcoer_v4_theme';
+    const STORAGE_KEY_BIZ_CFG = 'retailpulse_zcoer_v4_biz_config';
+
+    const DEFAULT_BIZ_CONFIG = {
+      businessName: 'Pune Central Retail Mart',
+      businessBranch: 'Main Flagship Store • GST Registered',
+      monthlyTarget: 45000,
+      monthlyOpex: 6500
+    };
+
+    const CATEGORY_META = {
+      'Groceries & Staples': { color: '#15803D', icon: 'wheat' },
+      'Dairy & Bakery': { color: '#D97706', icon: 'milk' },
+      'Beverages & Snacks': { color: '#0284C7', icon: 'coffee' },
+      'Personal Care & Beauty': { color: '#7C3AED', icon: 'sparkles' },
+      'Household & Cleaning': { color: '#0D9488', icon: 'spray-can' },
+      'Electronics & Accessories': { color: '#2563EB', icon: 'cpu' },
+      'Home & Kitchen': { color: '#EA580C', icon: 'utensils' },
+      'Stationery & Office': { color: '#DC2626', icon: 'pen-tool' }
+    };
+
+    // 8 Retail Categories & 52 Realistic Everyday Retail Products
+    const DEFAULT_CATALOG = [
+      // 1. Groceries & Staples (7 products)
+      { id: 'GRC-01', product: 'Basmati Rice 5kg', category: 'Groceries & Staples', price: 649, cost: 495, stock: 28 },
+      { id: 'GRC-02', product: 'Whole Wheat Atta 10kg', category: 'Groceries & Staples', price: 485, cost: 380, stock: 34 },
+      { id: 'GRC-03', product: 'Sunflower Cooking Oil 1L', category: 'Groceries & Staples', price: 155, cost: 122, stock: 46 },
+      { id: 'GRC-04', product: 'Toor Dal Unpolished 1kg', category: 'Groceries & Staples', price: 189, cost: 145, stock: 31 },
+      { id: 'GRC-05', product: 'Masoor Dal Red 1kg', category: 'Groceries & Staples', price: 142, cost: 108, stock: 25 },
+      { id: 'GRC-06', product: 'Organic Jaggery Powder 1kg', category: 'Groceries & Staples', price: 125, cost: 88, stock: 8 }, // Low stock
+      { id: 'GRC-07', product: 'Himalayan Pink Salt 1kg', category: 'Groceries & Staples', price: 95, cost: 62, stock: 39 },
+
+      // 2. Dairy & Bakery (7 products)
+      { id: 'DRY-01', product: 'Full Cream Milk 1L', category: 'Dairy & Bakery', price: 68, cost: 56, stock: 44 },
+      { id: 'DRY-02', product: 'Paneer Fresh Block 200g', category: 'Dairy & Bakery', price: 96, cost: 72, stock: 22 },
+      { id: 'DRY-03', product: 'Greek Yogurt Cup 400g', category: 'Dairy & Bakery', price: 145, cost: 104, stock: 19 },
+      { id: 'DRY-04', product: 'Salted Table Butter 500g', category: 'Dairy & Bakery', price: 275, cost: 220, stock: 27 },
+      { id: 'DRY-05', product: 'Brown Wholegrain Bread', category: 'Dairy & Bakery', price: 55, cost: 40, stock: 30 },
+      { id: 'DRY-06', product: 'Farm Fresh Eggs 12pc', category: 'Dairy & Bakery', price: 98, cost: 74, stock: 24 },
+      { id: 'DRY-07', product: 'Cheddar Cheese Slices 200g', category: 'Dairy & Bakery', price: 165, cost: 122, stock: 16 },
+
+      // 3. Beverages & Snacks (7 products)
+      { id: 'BEV-01', product: 'Masala Chai Tea Pack 500g', category: 'Beverages & Snacks', price: 260, cost: 188, stock: 33 },
+      { id: 'BEV-02', product: 'Cold Brew Coffee Bottle 250ml', category: 'Beverages & Snacks', price: 135, cost: 88, stock: 21 },
+      { id: 'BEV-03', product: 'Roasted California Almonds 250g', category: 'Beverages & Snacks', price: 299, cost: 218, stock: 7 }, // Low stock
+      { id: 'BEV-04', product: 'Dark Chocolate Bar 70% Cocoa', category: 'Beverages & Snacks', price: 180, cost: 124, stock: 29 },
+      { id: 'BEV-05', product: 'Digestive Oats Biscuits 400g', category: 'Beverages & Snacks', price: 99, cost: 70, stock: 42 },
+      { id: 'BEV-06', product: 'Salted Kettle Potato Chips', category: 'Beverages & Snacks', price: 60, cost: 41, stock: 50 },
+      { id: 'BEV-07', product: 'Alphonso Mango Fruit Juice 1L', category: 'Beverages & Snacks', price: 120, cost: 86, stock: 26 },
+
+      // 4. Personal Care & Beauty (7 products)
+      { id: 'PRC-01', product: 'Aloe Vera Hydrating Face Wash', category: 'Personal Care & Beauty', price: 245, cost: 155, stock: 23 },
+      { id: 'PRC-02', product: 'Herbal Anti-Dandruff Shampoo 340ml', category: 'Personal Care & Beauty', price: 320, cost: 205, stock: 20 },
+      { id: 'PRC-03', product: 'SPF 50 Matte Sunscreen Gel', category: 'Personal Care & Beauty', price: 449, cost: 275, stock: 17 },
+      { id: 'PRC-04', product: 'Shea Butter Body Lotion 400ml', category: 'Personal Care & Beauty', price: 365, cost: 230, stock: 18 },
+      { id: 'PRC-05', product: 'Charcoal Toothpaste Twin Pack', category: 'Personal Care & Beauty', price: 190, cost: 126, stock: 35 },
+      { id: 'PRC-06', product: 'Virgin Coconut Hair Oil 200ml', category: 'Personal Care & Beauty', price: 150, cost: 98, stock: 28 },
+      { id: 'PRC-07', product: 'Pure Rosewater Facial Mist', category: 'Personal Care & Beauty', price: 225, cost: 138, stock: 9 }, // Low stock
+
+      // 5. Household & Cleaning (6 products)
+      { id: 'HSH-01', product: 'Liquid Laundry Detergent 2L', category: 'Household & Cleaning', price: 420, cost: 298, stock: 24 },
+      { id: 'HSH-02', product: 'Lemon Dishwash Gel 750ml', category: 'Household & Cleaning', price: 165, cost: 112, stock: 36 },
+      { id: 'HSH-03', product: 'Floor Disinfectant Cleaner 1L', category: 'Household & Cleaning', price: 195, cost: 134, stock: 29 },
+      { id: 'HSH-04', product: 'Microfiber Cleaning Cloths 4pc', category: 'Household & Cleaning', price: 249, cost: 152, stock: 22 },
+      { id: 'HSH-05', product: 'Biodegradable Garbage Bags 30pc', category: 'Household & Cleaning', price: 140, cost: 92, stock: 40 },
+      { id: 'HSH-06', product: 'Lavender Room Air Freshener', category: 'Household & Cleaning', price: 175, cost: 115, stock: 19 },
+
+      // 6. Electronics & Accessories (6 products)
+      { id: 'ELC-01', product: 'Fast USB-C GaN Charger 33W', category: 'Electronics & Accessories', price: 1199, cost: 790, stock: 15 },
+      { id: 'ELC-02', product: 'Wireless Silent Optical Mouse', category: 'Electronics & Accessories', price: 699, cost: 455, stock: 21 },
+      { id: 'ELC-03', product: 'Braided Type-C Fast Cable 1.5m', category: 'Electronics & Accessories', price: 349, cost: 195, stock: 38 },
+      { id: 'ELC-04', product: 'Bluetooth Neckband Earphones', category: 'Electronics & Accessories', price: 1499, cost: 980, stock: 6 }, // Low stock
+      { id: 'ELC-05', product: '10000mAh Slim Power Bank', category: 'Electronics & Accessories', price: 1599, cost: 1090, stock: 14 },
+      { id: 'ELC-06', product: 'LED Smart Wi-Fi Bulb 9W', category: 'Electronics & Accessories', price: 549, cost: 345, stock: 25 },
+
+      // 7. Home & Kitchen (6 products)
+      { id: 'HMK-01', product: 'Stainless Steel Water Bottle 1L', category: 'Home & Kitchen', price: 499, cost: 320, stock: 27 },
+      { id: 'HMK-02', product: 'Non-Stick Granite Fry Pan 24cm', category: 'Home & Kitchen', price: 899, cost: 590, stock: 16 },
+      { id: 'HMK-03', product: 'Airtight Container Set 6pc', category: 'Home & Kitchen', price: 649, cost: 415, stock: 20 },
+      { id: 'HMK-04', product: 'Insulated 3-Tier Lunch Tiffin', category: 'Home & Kitchen', price: 799, cost: 525, stock: 14 },
+      { id: 'HMK-05', product: 'Ceramic Coffee Mug Set of 2', category: 'Home & Kitchen', price: 399, cost: 240, stock: 23 },
+      { id: 'HMK-06', product: 'Heavy Cotton Kitchen Apron', category: 'Home & Kitchen', price: 279, cost: 168, stock: 18 },
+
+      // 8. Stationery & Office (6 products)
+      { id: 'STN-01', product: 'Spiral Ruled Notebook A4 300pg', category: 'Stationery & Office', price: 145, cost: 92, stock: 45 },
+      { id: 'STN-02', product: 'Waterproof Gel Ink Pens Pack 10', category: 'Stationery & Office', price: 120, cost: 74, stock: 52 },
+      { id: 'STN-03', product: 'Pastel Sticky Notes Cube 400pc', category: 'Stationery & Office', price: 110, cost: 65, stock: 34 },
+      { id: 'STN-04', product: 'Mesh Metal Desk Organizer Caddy', category: 'Stationery & Office', price: 349, cost: 215, stock: 17 },
+      { id: 'STN-05', product: 'Scientific Engineering Calculator', category: 'Stationery & Office', price: 795, cost: 540, stock: 9 }, // Low stock
+      { id: 'STN-06', product: 'Refillable Whiteboard Marker Set 4', category: 'Stationery & Office', price: 160, cost: 98, stock: 29 }
+    ];
+
+    function buildRawSixMonthDataset() {
+      // Past 6 months: July 2026 to December 2026 (~465 deterministic transactions across all 52 products & 8 categories)
+      const months = [
+        { ym: '2026-07', count: 68, boost: 1.0 },
+        { ym: '2026-08', count: 72, boost: 1.06 },
+        { ym: '2026-09', count: 76, boost: 1.12 },
+        { ym: '2026-10', count: 84, boost: 1.24 },
+        { ym: '2026-11', count: 88, boost: 1.32 },
+        { ym: '2026-12', count: 78, boost: 1.26 }
+      ];
+      const payments = ['UPI / QR Scan', 'UPI / QR Scan', 'Cash', 'Debit / Credit Card'];
+
+      let seed = 21241126;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      const rawRows = [];
+      let idCounter = 1001;
+
+      months.forEach((m, mIdx) => {
+        for (let i = 0; i < m.count; i++) {
+          // Ensure every single one of the 52 products is sampled across the 6 months
+          const item = i < DEFAULT_CATALOG.length
+            ? DEFAULT_CATALOG[(i + mIdx * 7) % DEFAULT_CATALOG.length]
+            : DEFAULT_CATALOG[Math.floor(rand() * DEFAULT_CATALOG.length)];
+          const maxDay = m.ym === '2026-12' ? 28 : 28;
+          const day = String(Math.floor(rand() * maxDay) + 1).padStart(2, '0');
+          const qty = Math.max(1, Math.round((rand() * 3 + 1) * (m.boost > 1.2 ? 1.2 : 1)));
+          rawRows.push({
+            id: `BILL-${idCounter++}`,
+            date: `${m.ym}-${day}`,
+            sku: item.id,
+            product: item.product,
+            category: item.category,
+            quantity: qty,
+            unitPrice: item.price,
+            unitCost: item.cost,
+            paymentMode: payments[Math.floor(rand() * payments.length)]
+          });
+        }
+      });
+
+      // Intentional dirty rows to demonstrate automatic ETL Data Cleaning
+      rawRows.push({ ...rawRows[6] });
+      rawRows.push({ ...rawRows[29] });
+      rawRows.push({ ...rawRows[64] });
+      rawRows.push({ id: 'BILL-9991', date: '2026-09-14', product: '', category: 'Groceries & Staples', quantity: 2, unitPrice: 649 });
+      rawRows.push({ id: 'BILL-9992', date: '2026-10-11', product: 'Basmati Rice 5kg', category: 'Groceries & Staples', quantity: 0, unitPrice: 649 });
+      rawRows.push({ id: 'BILL-9993', date: 'bad-date', product: 'Fast USB-C GaN Charger 33W', category: 'Electronics & Accessories', quantity: 2, unitPrice: 1199 });
+
+      return rawRows;
+    }
+
+    function runDataCleaningPipeline(rawRows, sourceName) {
+      const seenSignatures = new Set();
+      const cleaned = [];
+      let nullOrInvalidFixed = 0;
+      let duplicatesRemoved = 0;
+      const logs = [];
+
+      const catalogByName = {};
+      state.catalog.forEach(c => { catalogByName[c.product.toLowerCase()] = c; });
+
+      logs.push(`[1/4] Read ${rawRows.length} raw rows from "${sourceName}".`);
+
+      rawRows.forEach((r, idx) => {
+        const prod = (r.product || '').trim();
+        const cat = (r.category || 'Groceries & Staples').trim();
+        const qty = Number(r.quantity);
+        const price = Number(r.unitPrice);
+        const dateStr = (r.date || '').trim();
+        const validDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) && !isNaN(Date.parse(dateStr));
+
+        if (!prod || !validDate || isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) {
+          nullOrInvalidFixed++;
+          return;
+        }
+
+        const signature = `${r.id || idx}|${dateStr}|${prod}|${qty}|${price}`;
+        if (seenSignatures.has(signature)) {
+          duplicatesRemoved++;
+          return;
+        }
+        seenSignatures.add(signature);
+
+        const matchedCatalog = catalogByName[prod.toLowerCase()];
+        const unitCost = Number(r.unitCost) || (matchedCatalog ? matchedCatalog.cost : Math.round(price * 0.68));
+        const totalSales = Math.round(qty * price);
+        const totalProfit = Math.round(qty * (price - unitCost));
+
+        cleaned.push({
+          id: r.id || `BILL-${1000 + cleaned.length}`,
+          date: dateStr,
+          month: dateStr.slice(0, 7),
+          sku: r.sku || (matchedCatalog ? matchedCatalog.id : 'SKU-EXT'),
+          product: prod,
+          category: cat,
+          quantity: qty,
+          unitPrice: price,
+          unitCost,
+          totalSales,
+          totalProfit,
+          paymentMode: r.paymentMode || 'UPI / QR Scan'
+        });
+      });
+
+      cleaned.sort((a, b) => a.date.localeCompare(b.date));
+
+      logs.push(`[2/4] Removed ${nullOrInvalidFixed} incomplete rows (blank product name, zero quantity, or bad date).`);
+      logs.push(`[3/4] Removed ${duplicatesRemoved} duplicate bill entries.`);
+      logs.push(`[4/4] Verified ${cleaned.length} clean bills across 8 categories & ${state.catalog.length} products.`);
+
+      const etlSummary = {
+        sourceName,
+        rawCount: rawRows.length,
+        nullOrInvalidFixed,
+        duplicatesRemoved,
+        cleanCount: cleaned.length,
+        logs
+      };
+
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(cleaned));
+      localStorage.setItem(STORAGE_KEY_ETL, JSON.stringify(etlSummary));
+
+      return { cleaned, etlSummary };
+    }
+
+    // =========================================================================
+    // STATE & INITIALIZATION
+    // =========================================================================
+    let state = {
+      records: [],
+      catalog: [],
+      etl: null,
+      bizConfig: { ...DEFAULT_BIZ_CONFIG },
+      posCart: [],
+      posCategoryFilter: 'all',
+      filters: {
+        months: 6,
+        category: 'all',
+        payment: 'all',
+        product: 'all'
+      },
+      trendMetric: 'sales',
+      showMLForecast: true,
+      catChartType: 'doughnut'
+    };
+
+    let charts = { trend: null, monthWiseBar: null, paymentMix: null, categoryPie: null, productBar: null };
+
+    function initApp() {
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+      if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+
+      const savedBizCfg = localStorage.getItem(STORAGE_KEY_BIZ_CFG);
+      if (savedBizCfg) state.bizConfig = { ...DEFAULT_BIZ_CONFIG, ...JSON.parse(savedBizCfg) };
+      syncBizConfigInputs();
+
+      const savedCatalog = localStorage.getItem(STORAGE_KEY_CATALOG);
+      state.catalog = savedCatalog ? JSON.parse(savedCatalog) : JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+
+      const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+      const savedETL = localStorage.getItem(STORAGE_KEY_ETL);
+
+      if (savedRecords && savedETL) {
+        state.records = JSON.parse(savedRecords);
+        state.etl = JSON.parse(savedETL);
+      } else {
+        loadDefaultSixMonthDataset(false);
+        return;
+      }
+
+      populateDynamicFilters();
+      refreshAllViews();
+    }
+
+    function syncBizConfigInputs() {
+      if (document.getElementById('cfg-business-name')) {
+        document.getElementById('cfg-business-name').value = state.bizConfig.businessName;
+        document.getElementById('cfg-business-branch').value = state.bizConfig.businessBranch;
+        document.getElementById('cfg-monthly-target').value = state.bizConfig.monthlyTarget;
+        document.getElementById('cfg-monthly-opex').value = state.bizConfig.monthlyOpex;
+      }
+    }
+
+    function saveBusinessSettings(e) {
+      e.preventDefault();
+      state.bizConfig = {
+        businessName: document.getElementById('cfg-business-name').value.trim() || 'My Retail Store',
+        businessBranch: document.getElementById('cfg-business-branch').value.trim() || 'Main Store',
+        monthlyTarget: Math.max(1000, parseFloat(document.getElementById('cfg-monthly-target').value) || 45000),
+        monthlyOpex: Math.max(0, parseFloat(document.getElementById('cfg-monthly-opex').value) || 0)
+      };
+      localStorage.setItem(STORAGE_KEY_BIZ_CFG, JSON.stringify(state.bizConfig));
+      refreshAllViews();
+      showToast('Business profile, monthly targets & expenses updated in BI Dashboard!', 'success');
+    }
+
+    function copyExecutiveSummary() {
+      const cards = document.querySelectorAll('#business-insights-grid > div');
+      const lines = ['DAILY STORE SALES SUMMARY & INSIGHTS', '------------------------------------'];
+      cards.forEach(c => {
+        lines.push(`• ${c.querySelector('h4')?.innerText}: ${c.querySelector('p')?.innerText}`);
+      });
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Store insights copied — ready to paste into WhatsApp or email!', 'success');
+    }
+
+    // =========================================================================
+    // TAB 2: QUICK BILLING & POS (EVERYDAY SALESPERSON COUNTER)
+    // =========================================================================
+    function renderPOSView() {
+      const cats = ['all', ...new Set([...Object.keys(CATEGORY_META), ...state.catalog.map(c => c.category)])];
+      document.getElementById('pos-category-pills').innerHTML = cats.map(c => {
+        const active = state.posCategoryFilter === c;
+        const count = c === 'all' ? state.catalog.length : state.catalog.filter(item => item.category === c).length;
+        return `<button onclick="setPOSCategory('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+          active
+            ? 'bg-forest-700 text-white shadow-sm'
+            : 'bg-ivory dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stoneline dark:border-stone-700 hover:bg-forest-50'
+        }">${c === 'all' ? `All (${count})` : `${c} (${count})`}</button>`;
+      }).join('');
+
+      renderPOSGrid();
+      renderPOSCart();
+      renderRecentBills();
+    }
+
+    function setPOSCategory(cat) {
+      state.posCategoryFilter = cat;
+      renderPOSView();
+    }
+
+    function renderPOSGrid() {
+      const q = (document.getElementById('pos-search')?.value || '').toLowerCase();
+      const items = state.catalog.filter(item => {
+        if (state.posCategoryFilter !== 'all' && item.category !== state.posCategoryFilter) return false;
+        if (q && !item.product.toLowerCase().includes(q) && !item.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('pos-products-grid').innerHTML = items.map(item => {
+        const outOfStock = item.stock <= 0;
+        const lowStock = item.stock > 0 && item.stock <= 10;
+        return `
+          <button type="button" onclick="addToPOSCart('${item.id}')" ${outOfStock ? 'disabled' : ''}
+            class="text-left rounded-2xl border p-3.5 transition flex flex-col justify-between ${
+              outOfStock
+                ? 'opacity-50 cursor-not-allowed bg-stone-100 border-stone-200 dark:bg-stone-800/40 dark:border-stone-800'
+                : 'bg-ivory/70 hover:bg-forest-50/70 dark:bg-stone-800/80 dark:hover:bg-stone-800 border-stoneline hover:border-forest-600 dark:border-stone-700 active:scale-[0.98] shadow-sm'
+            }">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-mono font-bold text-stone-400">${item.id}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                  outOfStock ? 'bg-rose-100 text-rose-700' : lowStock ? 'bg-terracotta-100 text-terracotta-700' : 'bg-forest-100 text-forest-800'
+                }">${outOfStock ? 'Out' : `${item.stock} left`}</span>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block truncate mb-0.5">${item.category}</span>
+              <h4 class="text-xs sm:text-sm font-extrabold text-charcoal dark:text-white line-clamp-2">${item.product}</h4>
+            </div>
+            <div class="mt-3 pt-2 border-t border-stone-200/70 dark:border-stone-700 flex items-center justify-between">
+              <span class="font-mono font-extrabold text-sm text-forest-700 dark:text-forest-400">${fmtINRExact(item.price)}</span>
+              <span class="text-[11px] font-bold text-forest-700 dark:text-forest-400">${outOfStock ? 'Unavailable' : '+ Add to Bill'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function fmtINRExact(num) {
+      return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    function fmtINRCompact(num) {
+      const val = Number(num) || 0;
+      if (val >= 10000000) return '₹' + (val / 10000000).toFixed(2) + ' Cr';
+      if (val >= 100000) return '₹' + (val / 100000).toFixed(2) + ' L';
+      return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+
+    function fmtNum(num) {
+      return Math.round(Number(num) || 0).toLocaleString('en-IN');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.className = 'nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300 hover:bg-forest-50 hover:text-forest-800 dark:hover:bg-stone-800 transition whitespace-nowrap';
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeBtn) {
+        activeBtn.className = 'nav-tab inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-forest-700 text-white shadow-sm transition whitespace-nowrap';
+      }
+
+      if (tabId === 'dashboard') renderDashboardView();
+      if (tabId === 'pos') renderPOSView();
+      if (tabId === 'stock') renderStockTable();
+      if (tabId === 'datahub') {
+        renderETLView();
+        renderSalesLedger();
+      }
+      lucide.createIcons();
+    }
+
+    function loadDefaultSixMonthDataset(notify = false) {
+      state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+      const rawRows = buildRawSixMonthDataset();
+      const { cleaned, etlSummary } = runDataCleaningPipeline(rawRows, '6-Month Store POS Dataset (Jul–Dec 2026)');
+      state.records = cleaned;
+      state.etl = etlSummary;
+      populateDynamicFilters();
+      refreshAllViews();
+      if (notify) showToast('Reset to clean 6-month retail dataset across all 52 products & 8 categories.', 'success');
+    }
+
+    function populateDynamicFilters() {
+      const categories = [...new Set([...Object.keys(CATEGORY_META), ...state.catalog.map(c => c.category)])];
+      const catSelect = document.getElementById('filter-category');
+      if (catSelect) {
+        const prevCat = state.filters.category;
+        catSelect.innerHTML = `<option value="all">All ${categories.length} Store Categories</option>` +
+          categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        catSelect.value = categories.includes(prevCat) ? prevCat : 'all';
+      }
+
+      const stockCatSelect = document.getElementById('stock-category-filter');
+      if (stockCatSelect) {
+        const prevStockCat = stockCatSelect.value;
+        stockCatSelect.innerHTML = `<option value="all">All ${categories.length} Categories</option>` +
+          categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        stockCatSelect.value = categories.includes(prevStockCat) ? prevStockCat : 'all';
+      }
+
+      const prodSelect = document.getElementById('filter-product');
+      if (prodSelect) {
+        const prevProd = state.filters.product;
+        const filteredCatalog = state.filters.category === 'all'
+          ? state.catalog
+          : state.catalog.filter(c => c.category === state.filters.category);
+        prodSelect.innerHTML = `<option value="all">All ${filteredCatalog.length} Products</option>` +
+          filteredCatalog.map(p => `<option value="${p.product}">${p.product}</option>`).join('');
+        prodSelect.value = filteredCatalog.some(p => p.product === prevProd) ? prevProd : 'all';
+      }
+
+      const entryPicker = document.getElementById('entry-catalog-picker');
+      if (entryPicker) {
+        entryPicker.innerHTML = `<option value="">-- Custom / Type Manually --</option>` +
+          state.catalog.map(p => `<option value="${p.id}">${p.id} • ${p.product} (₹${p.price})</option>`).join('');
+      }
+    }
+
+    function onCategoryFilterChange() {
+      state.filters.category = document.getElementById('filter-category').value;
+      state.filters.product = 'all';
+      populateDynamicFilters();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      state.filters.months = parseInt(document.getElementById('filter-months').value, 10) || 6;
+      state.filters.category = document.getElementById('filter-category').value;
+      state.filters.payment = document.getElementById('filter-payment').value;
+      state.filters.product = document.getElementById('filter-product').value;
+      renderDashboardView();
+    }
+
+    function resetFilters() {
+      state.filters = { months: 6, category: 'all', payment: 'all', product: 'all' };
+      document.getElementById('filter-months').value = '6';
+      document.getElementById('filter-payment').value = 'all';
+      populateDynamicFilters();
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-product').value = 'all';
+      renderDashboardView();
+      showToast('Showing all 6 months, 8 categories, and 52 products.', 'info');
+    }
+
+    function getFilteredRecords() {
+      const allMonths = [...new Set(state.records.map(r => r.month))].sort();
+      const allowedMonths = new Set(allMonths.slice(-state.filters.months));
+
+      return state.records.filter(r => {
+        if (allowedMonths.size > 0 && !allowedMonths.has(r.month)) return false;
+        if (state.filters.category !== 'all' && r.category !== state.filters.category) return false;
+        if (state.filters.payment !== 'all' && (r.paymentMode || 'UPI / QR Scan') !== state.filters.payment) return false;
+        if (state.filters.product !== 'all' && r.product !== state.filters.product) return false;
+        return true;
+      });
+    }
+
+    function setTrendMetric(metric) {
+      state.trendMetric = metric;
+      document.getElementById('btn-metric-sales').className = metric === 'sales'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm transition'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition';
+      document.getElementById('btn-metric-units').className = metric === 'units'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm transition'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition';
+      renderDashboardView();
+    }
+
+    function toggleMLForecast() {
+      state.showMLForecast = !state.showMLForecast;
+      const btn = document.getElementById('btn-ml-forecast');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Next-Month Forecast: ${state.showMLForecast ? 'ON' : 'OFF'}`;
+      }
+      renderDashboardView();
+      lucide.createIcons();
+    }
+
+    function setCategoryChartType(type) {
+      state.catChartType = type;
+      document.getElementById('btn-cat-doughnut').className = type === 'doughnut'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-600 dark:text-stone-300';
+      document.getElementById('btn-cat-pie').className = type === 'pie'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-stone-700 text-charcoal dark:text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-600 dark:text-stone-300';
+      renderDashboardView();
+    }
+
+    function updateLowStockBadge() {
+      const lowCount = state.catalog.filter(item => item.stock <= 10).length;
+      const badge = document.getElementById('nav-low-stock-badge');
+      if (!badge) return;
+      if (lowCount > 0) {
+        badge.textContent = lowCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function computeLinearRegressionNext(values) {
+      const n = values.length;
+      if (n === 0) return 0;
+      if (n === 1) return Math.round(values[0] * 1.05);
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += i;
+        sumY += values[i];
+        sumXY += i * values[i];
+        sumXX += i * i;
+      }
+      const denom = n * sumXX - sumX * sumX;
+      const slope = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
+      const intercept = (sumY - slope * sumX) / n;
+      return Math.max(0, Math.round(intercept + slope * n));
+    }
+
+    function renderDashboardView() {
+      const filtered = getFilteredRecords();
+      const cleanCountEl = document.getElementById('clean-records-count');
+      if (cleanCountEl) cleanCountEl.textContent = fmtNum(filtered.length);
+
+      const totalSales = filtered.reduce((acc, r) => acc + r.totalSales, 0);
+      const totalProfit = filtered.reduce((acc, r) => acc + (r.totalProfit || Math.round(r.totalSales * 0.3)), 0);
+      const totalUnits = filtered.reduce((acc, r) => acc + r.quantity, 0);
+      const uniqueBills = new Set(filtered.map(r => r.id)).size;
+      const marginPct = totalSales > 0 ? ((totalProfit / totalSales) * 100).toFixed(1) : '0.0';
+      const avgBill = uniqueBills > 0 ? Math.round(totalSales / uniqueBills) : 0;
+      const activeMonthsCount = Math.max(1, new Set(filtered.map(r => r.month)).size);
+      const avgMonthly = Math.round(totalSales / activeMonthsCount);
+
+      // Business Target & Net Operating Profit Intelligence
+      const periodTarget = state.bizConfig.monthlyTarget * activeMonthsCount;
+      const periodOpex = state.bizConfig.monthlyOpex * activeMonthsCount;
+      const netOperatingProfit = totalProfit - periodOpex;
+      const netMarginPct = totalSales > 0 ? ((netOperatingProfit / totalSales) * 100).toFixed(1) : '0.0';
+      const targetAttainmentPct = periodTarget > 0 ? ((totalSales / periodTarget) * 100).toFixed(1) : '0.0';
+
+      if (document.getElementById('bi-business-name')) {
+        document.getElementById('bi-business-name').textContent = state.bizConfig.businessName;
+        document.getElementById('bi-business-branch').textContent = state.bizConfig.businessBranch;
+        document.getElementById('bi-target-attainment').textContent = `${targetAttainmentPct}% of ${fmtINRCompact(periodTarget)} Target`;
+      }
+
+      // Monthly Grouping
+      const monthMap = {};
+      filtered.forEach(r => {
+        if (!monthMap[r.month]) monthMap[r.month] = { sales: 0, profit: 0, units: 0, bills: new Set() };
+        monthMap[r.month].sales += r.totalSales;
+        monthMap[r.month].profit += (r.totalProfit || Math.round(r.totalSales * 0.3));
+        monthMap[r.month].units += r.quantity;
+        monthMap[r.month].bills.add(r.id);
+      });
+      const sortedMonths = Object.keys(monthMap).sort();
+      let momGrowth = 0;
+      if (sortedMonths.length >= 2) {
+        const lastVal = monthMap[sortedMonths[sortedMonths.length - 1]].sales;
+        const prevVal = monthMap[sortedMonths[sortedMonths.length - 2]].sales;
+        momGrowth = prevVal > 0 ? (((lastVal - prevVal) / prevVal) * 100) : 0;
+      }
+
+      // Product Grouping
+      const prodMap = {};
+      filtered.forEach(r => {
+        if (!prodMap[r.product]) prodMap[r.product] = { sales: 0, units: 0, category: r.category };
+        prodMap[r.product].sales += r.totalSales;
+        prodMap[r.product].units += r.quantity;
+      });
+      const sortedProducts = Object.entries(prodMap).sort((a, b) => b[1].sales - a[1].sales);
+      const bestProd = sortedProducts[0] || ['—', { sales: 0, units: 0 }];
+
+      // Category Grouping
+      const catMap = {};
+      Object.keys(CATEGORY_META).forEach(cat => {
+        catMap[cat] = { sales: 0, profit: 0, units: 0 };
+      });
+      filtered.forEach(r => {
+        if (!catMap[r.category]) catMap[r.category] = { sales: 0, profit: 0, units: 0 };
+        catMap[r.category].sales += r.totalSales;
+        catMap[r.category].profit += (r.totalProfit || Math.round(r.totalSales * 0.3));
+        catMap[r.category].units += r.quantity;
+      });
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1].sales - a[1].sales);
+      const topCat = sortedCats[0] || ['—', { sales: 0, units: 0 }];
+      const topCatShare = totalSales > 0 ? ((topCat[1].sales / totalSales) * 100).toFixed(1) : '0.0';
+
+      // Update KPI Cards
+      document.getElementById('kpi-total-sales').textContent = fmtINRCompact(totalSales);
+      document.getElementById('kpi-sales-sub').textContent = `Exact: ${fmtINRExact(totalSales)}`;
+      const momBadge = document.getElementById('kpi-mom-badge');
+      momBadge.textContent = `${momGrowth >= 0 ? '+' : ''}${momGrowth.toFixed(1)}% MoM`;
+      momBadge.className = momGrowth >= 0
+        ? 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-forest-50 text-forest-700 dark:bg-forest-950 dark:text-forest-300'
+        : 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+
+      document.getElementById('kpi-gross-profit').textContent = fmtINRCompact(totalProfit);
+      document.getElementById('kpi-profit-margin').textContent = `${marginPct}%`;
+      document.getElementById('kpi-avg-order').textContent = `Avg Bill: ${fmtINRExact(avgBill)}`;
+
+      document.getElementById('kpi-net-profit').textContent = fmtINRCompact(netOperatingProfit);
+      document.getElementById('kpi-net-margin').textContent = `${netMarginPct}% Net`;
+      document.getElementById('kpi-opex-sub').textContent = `After ${fmtINRCompact(periodOpex)} OpEx`;
+
+      const bestProdEl = document.getElementById('kpi-best-product');
+      bestProdEl.textContent = bestProd[0];
+      bestProdEl.title = bestProd[0];
+      document.getElementById('kpi-best-product-sub').textContent = `${fmtNum(bestProd[1].units)} units • ${fmtINRCompact(bestProd[1].sales)}`;
+
+      document.getElementById('kpi-top-category').textContent = topCat[0];
+      document.getElementById('kpi-top-category-sub').textContent = `${topCatShare}% share • ${fmtINRCompact(topCat[1].sales)}`;
+
+      document.getElementById('kpi-total-units').textContent = fmtNum(totalUnits);
+      document.getElementById('kpi-total-orders').textContent = `${fmtNum(uniqueBills)} bills`;
+      document.getElementById('kpi-basket-size').textContent = `Avg ${(uniqueBills > 0 ? (totalUnits / uniqueBills) : 0).toFixed(1)} items / bill`;
+
+      const trendPill = document.getElementById('trend-window-pill');
+      if (trendPill) trendPill.textContent = `${state.filters.months} Month${state.filters.months > 1 ? 's' : ''}`;
+      renderCharts(sortedMonths, monthMap, sortedCats, sortedProducts, filtered);
+      renderCategoryMatrix(sortedCats, totalSales);
+      renderABCMatrix(sortedProducts, totalSales);
+      renderBusinessInsights(totalSales, totalProfit, marginPct, momGrowth, bestProd, topCat, topCatShare, sortedMonths, monthMap, netOperatingProfit, targetAttainmentPct);
+    }
+
+    function renderCharts(sortedMonths, monthMap, sortedCats, sortedProducts, filtered) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,25,23,0.08)';
+      const textColor = isDark ? '#A8A29E' : '#57534E';
+
+      const monthNames = {
+        '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun',
+        '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec'
+      };
+      const labels = sortedMonths.map(ym => {
+        const [y, m] = ym.split('-');
+        return `${monthNames[m] || m} ${y}`;
+      });
+      const seriesValues = sortedMonths.map(ym => state.trendMetric === 'sales' ? monthMap[ym].sales : monthMap[ym].units);
+
+      const chartLabels = [...labels];
+      const actualData = [...seriesValues];
+      const forecastData = new Array(Math.max(0, seriesValues.length - 1)).fill(null);
+
+      if (state.showMLForecast && seriesValues.length > 0) {
+        const predictedNext = computeLinearRegressionNext(seriesValues);
+        chartLabels.push('Jan 2027 (Forecast)');
+        actualData.push(null);
+        forecastData.push(seriesValues[seriesValues.length - 1], predictedNext);
+      }
+
+      const trendDatasets = [
+        {
+          label: state.trendMetric === 'sales' ? 'Actual Monthly Sales (₹)' : 'Actual Units Sold',
+          data: actualData,
+          borderColor: '#15803D',
+          backgroundColor: 'rgba(21, 128, 61, 0.12)',
+          borderWidth: 3,
+          pointRadius: 4,
+          pointBackgroundColor: '#15803D',
+          fill: true,
+          tension: 0.35
+        }
+      ];
+
+      if (state.showMLForecast && seriesValues.length > 0) {
+        trendDatasets.push({
+          label: 'Next-Month ML Forecast',
+          data: forecastData,
+          borderColor: '#D97706',
+          backgroundColor: 'rgba(217, 119, 6, 0.12)',
+          borderDash: [6, 5],
+          borderWidth: 2.5,
+          pointRadius: 5,
+          pointBackgroundColor: '#D97706',
+          fill: false,
+          tension: 0.25
+        });
+      }
+
+      if (charts.trend) charts.trend.destroy();
+      charts.trend = new Chart(document.getElementById('chart-monthly-trend'), {
+        type: 'line',
+        data: { labels: chartLabels, datasets: trendDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textColor, font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 11, weight: '600' } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 11 },
+                callback: v => state.trendMetric === 'sales' ? fmtINRCompact(v) : fmtNum(v)
+              }
+            }
+          }
+        }
+      });
+
+      // Month-Wise Sales vs Profit vs Store Target Grouped Bar Graph
+      const monthSalesSeries = sortedMonths.map(ym => monthMap[ym].sales);
+      const monthProfitSeries = sortedMonths.map(ym => monthMap[ym].profit);
+      const monthTargetSeries = sortedMonths.map(() => state.bizConfig.monthlyTarget);
+      if (charts.monthWiseBar) charts.monthWiseBar.destroy();
+      charts.monthWiseBar = new Chart(document.getElementById('chart-month-wise-bar'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Monthly Sales (₹)',
+              data: monthSalesSeries,
+              backgroundColor: '#15803D',
+              borderRadius: 6,
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
+            },
+            {
+              label: 'Gross Profit (₹)',
+              data: monthProfitSeries,
+              backgroundColor: '#D97706',
+              borderRadius: 6,
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
+            },
+            {
+              label: 'Monthly Target (₹)',
+              data: monthTargetSeries,
+              backgroundColor: '#0284C7',
+              borderRadius: 6,
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textColor, font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                afterBody: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  if (idx === undefined) return '';
+                  const ym = sortedMonths[idx];
+                  const mData = monthMap[ym];
+                  const hitPct = state.bizConfig.monthlyTarget > 0 ? ((mData.sales / state.bizConfig.monthlyTarget) * 100).toFixed(1) : '0.0';
+                  return `Units Sold: ${fmtNum(mData.units)} | Bills: ${fmtNum(mData.bills.size)} | Target Hit: ${hitPct}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 11, weight: '600' } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 11 },
+                callback: v => fmtINRCompact(v)
+              }
+            }
+          }
+        }
+      });
+
+      // Payment Mode & Channel Intelligence Chart
+      const payMap = {};
+      (filtered || []).forEach(r => {
+        const mode = r.paymentMode || 'UPI / QR Scan';
+        payMap[mode] = (payMap[mode] || 0) + r.totalSales;
+      });
+      const payEntries = Object.entries(payMap).sort((a, b) => b[1] - a[1]);
+      const payColors = ['#15803D', '#0284C7', '#D97706', '#7C3AED'];
+      if (charts.paymentMix) charts.paymentMix.destroy();
+      charts.paymentMix = new Chart(document.getElementById('chart-payment-mix'), {
+        type: 'doughnut',
+        data: {
+          labels: payEntries.map(([m]) => m),
+          datasets: [{
+            data: payEntries.map(([, v]) => v),
+            backgroundColor: payColors.slice(0, payEntries.length),
+            borderWidth: 2,
+            borderColor: isDark ? '#1C1917' : '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const totalPaySales = payEntries.reduce((acc, [, v]) => acc + v, 0);
+      const payListEl = document.getElementById('payment-breakdown-list');
+      if (payListEl) {
+        payListEl.innerHTML = payEntries.map(([mode, val], idx) => {
+          const pct = totalPaySales > 0 ? ((val / totalPaySales) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 font-semibold text-charcoal dark:text-stone-200">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${payColors[idx % payColors.length]}"></span>
+                ${mode}
+              </span>
+              <span class="font-mono font-bold text-stone-600 dark:text-stone-400">${fmtINRCompact(val)} (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Category Pie/Doughnut
+      const activeCats = sortedCats.filter(([, d]) => d.sales > 0);
+      const catLabels = activeCats.map(([c]) => c);
+      const catValues = activeCats.map(([, d]) => d.sales);
+      const catColors = catLabels.map(c => (CATEGORY_META[c] && CATEGORY_META[c].color) || '#15803D');
+
+      if (charts.categoryPie) charts.categoryPie.destroy();
+      charts.categoryPie = new Chart(document.getElementById('chart-category-pie'), {
+        type: state.catChartType,
+        data: {
+          labels: catLabels,
+          datasets: [{
+            data: catValues,
+            backgroundColor: catColors,
+            borderWidth: 2,
+            borderColor: isDark ? '#1C1917' : '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const totalCatSales = catValues.reduce((a, b) => a + b, 0);
+      document.getElementById('category-legend-list').innerHTML = activeCats.map(([cat, d], idx) => {
+        const pct = totalCatSales > 0 ? ((d.sales / totalCatSales) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${catColors[idx]}"></span>
+              <span class="truncate font-semibold text-charcoal dark:text-stone-200">${cat}</span>
+            </div>
+            <span class="font-mono font-bold text-stone-600 dark:text-stone-400 shrink-0 ml-2">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      // Top 10 Products Horizontal Bar Chart
+      const top10 = sortedProducts.slice(0, 10);
+      if (charts.productBar) charts.productBar.destroy();
+      charts.productBar = new Chart(document.getElementById('chart-product-bar'), {
+        type: 'bar',
+        data: {
+          labels: top10.map(([name]) => name.length > 26 ? name.slice(0, 24) + '…' : name),
+          datasets: [{
+            label: 'Sales (₹)',
+            data: top10.map(([, d]) => d.sales),
+            backgroundColor: '#15803D',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { size: 10 }, callback: v => fmtINRCompact(v) }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCategoryMatrix(sortedCats, totalSales) {
+      document.getElementById('category-matrix-tbody').innerHTML = sortedCats.map(([cat, d]) => {
+        const margin = d.sales > 0 ? ((d.profit / d.sales) * 100).toFixed(1) : '0.0';
+        const dotColor = (CATEGORY_META[cat] && CATEGORY_META[cat].color) || '#15803D';
+        return `
+          <tr class="hover:bg-ivory/70 dark:hover:bg-stone-800/40">
+            <td class="py-2 pr-2 font-bold text-charcoal dark:text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor}"></span>
+              <span class="truncate">${cat}</span>
+            </td>
+            <td class="py-2 px-2 text-right font-mono text-stone-500">${fmtNum(d.units)}</td>
+            <td class="py-2 px-2 text-right font-mono font-bold text-charcoal dark:text-stone-200">${fmtINRCompact(d.sales)}</td>
+            <td class="py-2 pl-2 text-right font-mono font-bold text-forest-700 dark:text-forest-400">${margin}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBusinessInsights(totalSales, totalProfit, marginPct, momGrowth, bestProd, topCat, topCatShare, sortedMonths, monthMap) {
+      const lowStockItems = state.catalog.filter(item => item.stock <= 10);
+      const salesSeries = sortedMonths.map(m => monthMap[m].sales);
+      const nextMonthForecast = computeLinearRegressionNext(salesSeries);
+
+      const cards = [
+        {
+          title: 'Star Product Momentum',
+          body: `"${bestProd[0]}" leads store revenue with ${fmtINRCompact(bestProd[1].sales)} (${fmtNum(bestProd[1].units)} units sold). Keep it stocked near the billing counter for impulse add-ons.`,
+          badge: 'Top Seller',
+          color: 'text-forest-700 bg-forest-50 border-forest-200'
+        },
+        {
+          title: 'Leading Store Department',
+          body: `${topCat[0]} contributes ${topCatShare}% of filtered store revenue (${fmtINRCompact(topCat[1].sales)}) with an overall store net margin of ${marginPct}%.`,
+          badge: 'Category Leader',
+          color: 'text-sky-700 bg-sky-50 border-sky-200'
+        },
+        {
+          title: 'Next-Month Revenue Forecast',
+          body: `Based on your ${sortedMonths.length}-month sales trend (${momGrowth >= 0 ? '+' : ''}${momGrowth.toFixed(1)}% MoM), projected next-month sales are ${fmtINRCompact(nextMonthForecast)}.`,
+          badge: 'ML Projection',
+          color: 'text-purple-700 bg-purple-50 border-purple-200'
+        },
+        {
+          title: lowStockItems.length > 0 ? `Restock Alert (${lowStockItems.length} Low SKUs)` : 'Healthy Shelf Inventory',
+          body: lowStockItems.length > 0
+            ? `${lowStockItems.slice(0, 3).map(i => `${i.product} (${i.stock} left)`).join(', ')} need replenishment soon.`
+            : 'All 52 products have healthy shelf stock levels (> 10 units).',
+          badge: lowStockItems.length > 0 ? 'Action Needed' : 'Stock OK',
+          color: lowStockItems.length > 0 ? 'text-terracotta-700 bg-terracotta-50 border-terracotta-200' : 'text-forest-700 bg-forest-50 border-forest-200',
+          actionBtn: lowStockItems.length > 0
+            ? `<button onclick="restockAllLowItems()" class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-700 text-white text-[11px] font-bold transition">+10 Restock All Low Items</button>`
+            : ''
+        }
+      ];
+
+      document.getElementById('business-insights-grid').innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.color}">${c.badge}</span>
+            <h4 class="text-sm font-extrabold text-charcoal dark:text-white mt-2">${c.title}</h4>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">${c.body}</p>
+          </div>
+          ${c.actionBtn || ''}
+        </div>
+      `).join('');
+    }
+
+    function refreshAllViews() {
+      updateLowStockBadge();
+      renderDashboardView();
+      renderPOSView();
+      renderStockTable();
+      renderETLView();
+      lucide.createIcons();
+    }
+
+    function addToPOSCart(skuId) {
+      const product = state.catalog.find(p => p.id === skuId);
+      if (!product || product.stock <= 0) return;
+
+      const existing = state.posCart.find(c => c.id === skuId);
+      if (existing) {
+        if (existing.qty >= product.stock) {
+          showToast(`Only ${product.stock} units of "${product.product}" available in stock.`, 'error');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.posCart.push({
+          id: product.id,
+          product: product.product,
+          category: product.category,
+          price: product.price,
+          cost: product.cost || Math.round(product.price * 0.68),
+          qty: 1
+        });
+      }
+      renderPOSCart();
+    }
+
+    function updatePOSQty(skuId, delta) {
+      const idx = state.posCart.findIndex(c => c.id === skuId);
+      if (idx === -1) return;
+      const catalogItem = state.catalog.find(p => p.id === skuId);
+      const nextQty = state.posCart[idx].qty + delta;
+
+      if (nextQty <= 0) {
+        state.posCart.splice(idx, 1);
+      } else if (catalogItem && nextQty > catalogItem.stock) {
+        showToast(`Maximum available stock is ${catalogItem.stock} units.`, 'error');
+        return;
+      } else {
+        state.posCart[idx].qty = nextQty;
+      }
+      renderPOSCart();
+    }
+
+    function clearPOSCart() {
+      state.posCart = [];
+      renderPOSCart();
+    }
+
+    function renderPOSCart() {
+      const container = document.getElementById('pos-cart-items');
+      if (state.posCart.length === 0) {
+        container.innerHTML = `
+          <div class="h-[190px] flex flex-col items-center justify-center text-center text-stone-400">
+            <i data-lucide="shopping-basket" class="w-8 h-8 mb-2 opacity-60"></i>
+            <p class="text-xs font-semibold">Bill is empty</p>
+            <p class="text-[11px]">Tap any of the 52 product cards on the left to start billing</p>
+          </div>
+        `;
+        document.getElementById('pos-total-items').textContent = '0 items';
+        document.getElementById('pos-bill-profit').textContent = '₹0';
+        document.getElementById('pos-grand-total').textContent = '₹0';
+        lucide.createIcons();
+        return;
+      }
+
+      let totalItems = 0;
+      let grandTotal = 0;
+      let billProfit = 0;
+
+      container.innerHTML = state.posCart.map(item => {
+        const lineTotal = item.price * item.qty;
+        const lineProfit = (item.price - item.cost) * item.qty;
+        totalItems += item.qty;
+        grandTotal += lineTotal;
+        billProfit += lineProfit;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-ivory dark:bg-stone-800 px-3 py-2.5 border border-stoneline dark:border-stone-700">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold text-charcoal dark:text-white truncate">${item.product}</div>
+              <div class="text-[11px] font-mono text-stone-500">${item.id} • ${fmtINRExact(item.price)} each</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="updatePOSQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-stone-700 border border-stoneline dark:border-stone-600 font-bold text-sm hover:bg-rose-50">−</button>
+              <span class="w-6 text-center font-mono font-extrabold text-xs">${item.qty}</span>
+              <button onclick="updatePOSQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-stone-700 border border-stoneline dark:border-stone-600 font-bold text-sm hover:bg-forest-50">+</button>
+            </div>
+            <div class="font-mono font-extrabold text-xs text-forest-700 dark:text-forest-400 w-20 text-right shrink-0">
+              ${fmtINRExact(lineTotal)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('pos-total-items').textContent = `${totalItems} item${totalItems > 1 ? 's' : ''}`;
+      document.getElementById('pos-bill-profit').textContent = fmtINRExact(billProfit);
+      document.getElementById('pos-grand-total').textContent = fmtINRExact(grandTotal);
+      lucide.createIcons();
+    }
+
+    function completePOSSale() {
+      if (state.posCart.length === 0) {
+        showToast('Please tap at least one product before completing the sale.', 'error');
+        return;
+      }
+
+      const billDate = document.getElementById('pos-bill-date').value || '2026-12-01';
+      const paymentMode = document.getElementById('pos-payment-mode').value;
+      const customerNote = (document.getElementById('pos-customer-info')?.value || '').trim();
+      const billGroupId = `POS-${Math.floor(10000 + Math.random() * 90000)}`;
+      let billTotal = 0;
+
+      state.posCart.forEach(cartItem => {
+        const lineSales = Math.round(cartItem.price * cartItem.qty);
+        const lineProfit = Math.round((cartItem.price - cartItem.cost) * cartItem.qty);
+        billTotal += lineSales;
+
+        // Deduct from catalog stock
+        const stockItem = state.catalog.find(p => p.id === cartItem.id);
+        if (stockItem) stockItem.stock = Math.max(0, stockItem.stock - cartItem.qty);
+
+        // Append to clean sales records
+        state.records.push({
+          id: billGroupId,
+          date: billDate,
+          month: billDate.slice(0, 7),
+          sku: cartItem.id,
+          product: cartItem.product,
+          category: cartItem.category,
+          quantity: cartItem.qty,
+          unitPrice: cartItem.price,
+          unitCost: cartItem.cost,
+          totalSales: lineSales,
+          totalProfit: lineProfit,
+          paymentMode,
+          customer: customerNote
+        });
+      });
+
+      state.records.sort((a, b) => a.date.localeCompare(b.date));
+      state.etl.rawCount += state.posCart.length;
+      state.etl.cleanCount = state.records.length;
+      state.etl.logs.push(`[POS] Completed ${billGroupId}${customerNote ? ` (${customerNote})` : ''} — ${fmtINRExact(billTotal)} via ${paymentMode}.`);
+
+      localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEY_ETL, JSON.stringify(state.etl));
+
+      state.posCart = [];
+      if (document.getElementById('pos-customer-info')) document.getElementById('pos-customer-info').value = '';
+      populateDynamicFilters();
+      refreshAllViews();
+      showToast(`Sale Completed! ${billGroupId} for ${fmtINRExact(billTotal)} (${paymentMode}) recorded.`, 'success');
+    }
+
+    function renderRecentBills() {
+      const recent = [...state.records].reverse().slice(0, 4);
+      document.getElementById('pos-recent-bills').innerHTML = recent.map(r => `
+        <div class="flex items-center justify-between py-1.5 border-b border-stone-100 dark:border-stone-800 last:border-none">
+          <div class="truncate pr-2">
+            <span class="font-bold text-charcoal dark:text-white">${r.product}</span>
+            <span class="text-stone-400 ml-1">×${r.quantity} (${r.paymentMode || 'UPI'})</span>
+          </div>
+          <span class="font-mono font-bold text-forest-700 dark:text-forest-400 shrink-0">${fmtINRExact(r.totalSales)}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // TAB 3: STOCK & PRODUCTS (INVENTORY & MARGIN MANAGER)
+    // =========================================================================
+    function handleAddNewProduct(e) {
+      e.preventDefault();
+      const product = document.getElementById('new-prod-name').value.trim();
+      const category = document.getElementById('new-prod-category').value;
+      const price = parseFloat(document.getElementById('new-prod-price').value);
+      const cost = parseFloat(document.getElementById('new-prod-cost').value);
+      const stock = parseInt(document.getElementById('new-prod-stock').value, 10);
+
+      const newSKU = {
+        id: `SKU-${String(state.catalog.length + 1).padStart(2, '0')}`,
+        product,
+        category,
+        price,
+        cost,
+        stock
+      };
+
+      state.catalog.unshift(newSKU);
+      localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '';
+      document.getElementById('new-prod-cost').value = '';
+      populateDynamicFilters();
+      refreshAllViews();
+      showToast(`Added "${product}" to Store Catalog & Quick Billing POS!`, 'success');
+    }
+
+    function restockProduct(skuId) {
+      const item = state.catalog.find(p => p.id === skuId);
+      if (!item) return;
+      item.stock += 10;
+      localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+      refreshAllViews();
+      showToast(`Restocked +10 units of "${item.product}" (Now ${item.stock} in stock).`, 'success');
+    }
+
+    function restockAllLowItems() {
+      let count = 0;
+      state.catalog.forEach(item => {
+        if (item.stock <= 10) {
+          item.stock += 10;
+          count++;
+        }
+      });
+      if (count > 0) {
+        localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+        refreshAllViews();
+        showToast(`Restocked +10 units across ${count} low-stock product(s)!`, 'success');
+      }
+    }
+
+    function renderStockTable() {
+      const query = (document.getElementById('stock-search')?.value || '').toLowerCase();
+      const catFilter = document.getElementById('stock-category-filter')?.value || 'all';
+      const statusFilter = document.getElementById('stock-status-filter')?.value || 'all';
+
+      const totalBadge = document.getElementById('stock-total-count');
+      if (totalBadge) totalBadge.textContent = state.catalog.length;
+
+      const revMap = {};
+      state.records.forEach(r => {
+        revMap[r.product] = (revMap[r.product] || 0) + r.totalSales;
+      });
+
+      const list = state.catalog.filter(item => {
+        if (catFilter !== 'all' && item.category !== catFilter) return false;
+        if (statusFilter === 'low' && item.stock > 10) return false;
+        if (statusFilter === 'healthy' && item.stock <= 10) return false;
+        if (query && !item.product.toLowerCase().includes(query) && !item.id.toLowerCase().includes(query) && !item.category.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById('stock-tbody').innerHTML = list.map(item => {
+        const unitCost = item.cost || Math.round(item.price * 0.68);
+        const marginPct = item.price > 0 ? (((item.price - unitCost) / item.price) * 100).toFixed(1) : '0.0';
+        const prodRev = revMap[item.product] || 0;
+        const stockBadge = item.stock <= 0
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Out of Stock</span>`
+          : item.stock <= 10
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-800">Low: ${item.stock} left</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-forest-100 text-forest-800">${item.stock} units</span>`;
+
+        return `
+          <tr class="hover:bg-ivory/80 dark:hover:bg-stone-800/50 transition">
+            <td class="py-3 px-4">
+              <div class="font-mono text-[10px] font-bold text-stone-400">${item.id}</div>
+              <div class="font-extrabold text-charcoal dark:text-white">${item.product}</div>
+            </td>
+            <td class="py-3 px-4 text-stone-600 dark:text-stone-400">${item.category}</td>
+            <td class="py-3 px-4 text-right font-mono">
+              <span class="text-stone-400">${fmtINRExact(unitCost)}</span> / <span class="font-bold text-charcoal dark:text-white">${fmtINRExact(item.price)}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-forest-700 dark:text-forest-400">${marginPct}%</td>
+            <td class="py-3 px-4 text-right font-mono font-bold">${fmtINRCompact(prodRev)}</td>
+            <td class="py-3 px-4 text-center">${stockBadge}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="restockProduct('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-forest-50 hover:bg-forest-700 text-forest-800 hover:text-white border border-forest-200 text-[11px] font-bold transition">
+                +10 Restock
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderABCMatrix(sortedProducts, totalSales) {
+      let cumulative = 0;
+      let countA = 0, countB = 0, countC = 0;
+
+      const rowsHtml = sortedProducts.map(([prodName, d]) => {
+        cumulative += d.sales;
+        const cumPct = totalSales > 0 ? (cumulative / totalSales) * 100 : 0;
+        let cls = 'C';
+        let badge = 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300';
+        if (cumPct <= 80 || countA === 0) {
+          cls = 'A';
+          badge = 'bg-forest-100 text-forest-800 dark:bg-forest-950 dark:text-forest-300';
+          countA++;
+        } else if (cumPct <= 95) {
+          cls = 'B';
+          badge = 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300';
+          countB++;
+        } else {
+          countC++;
+        }
+        const catalogItem = state.catalog.find(c => c.product === prodName);
+        const estProfit = catalogItem ? Math.round(d.units * (catalogItem.price - catalogItem.cost)) : Math.round(d.sales * 0.3);
+
+        return `
+          <tr class="hover:bg-ivory/70 dark:hover:bg-stone-800/40">
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold ${badge}">Class ${cls}</span></td>
+            <td class="py-2.5 px-3 font-bold text-charcoal dark:text-white">${prodName}</td>
+            <td class="py-2.5 px-3 text-stone-500">${d.category}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${fmtNum(d.units)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-charcoal dark:text-stone-200">${fmtINRExact(d.sales)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold text-forest-700 dark:text-forest-400">${fmtINRExact(estProfit)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-stone-500">${cumPct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('abc-matrix-tbody');
+      if (tbody) tbody.innerHTML = rowsHtml;
+      const pills = document.getElementById('abc-summary-pills');
+      if (pills) {
+        pills.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-forest-50 text-forest-800 border border-forest-200">Class A: ${countA} SKUs (Top 80%)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">Class B: ${countB} SKUs (Next 15%)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 border border-stone-200">Class C: ${countC} SKUs (Tail 5%)</span>
+        `;
+      }
+    }
+
+    function renderBusinessInsights(totalSales, totalProfit, marginPct, momGrowth, bestProd, topCat, topCatShare, sortedMonths, monthMap, netOperatingProfit, targetAttainmentPct) {
+      const lowStockItems = state.catalog.filter(item => item.stock <= 10);
+      const salesSeries = sortedMonths.map(m => monthMap[m].sales);
+      const nextMonthForecast = computeLinearRegressionNext(salesSeries);
+
+      const cards = [
+        {
+          title: 'Target & Net Profitability',
+          body: `Store achieved ${targetAttainmentPct}% of its revenue target with ${fmtINRCompact(netOperatingProfit)} Net Operating Profit after deducting fixed monthly expenses.`,
+          badge: Number(targetAttainmentPct) >= 100 ? 'Target Exceeded' : 'Target Tracking',
+          color: Number(targetAttainmentPct) >= 100 ? 'text-forest-700 bg-forest-50 border-forest-200' : 'text-sky-700 bg-sky-50 border-sky-200'
+        },
+        {
+          title: 'Star Product & Category Driver',
+          body: `"${bestProd[0]}" leads all SKUs with ${fmtINRCompact(bestProd[1].sales)}, while ${topCat[0]} anchors ${topCatShare}% of store turnover at ${marginPct}% gross margin.`,
+          badge: 'Top Performer',
+          color: 'text-forest-700 bg-forest-50 border-forest-200'
+        },
+        {
+          title: 'Next-Month Revenue Forecast',
+          body: `Based on your ${sortedMonths.length}-month sales trajectory (${momGrowth >= 0 ? '+' : ''}${momGrowth.toFixed(1)}% MoM), projected next-month revenue is ${fmtINRCompact(nextMonthForecast)}.`,
+          badge: 'ML Projection',
+          color: 'text-purple-700 bg-purple-50 border-purple-200'
+        },
+        {
+          title: lowStockItems.length > 0 ? `Restock Alert (${lowStockItems.length} Low SKUs)` : 'Healthy Shelf Inventory',
+          body: lowStockItems.length > 0
+            ? `${lowStockItems.slice(0, 3).map(i => `${i.product} (${i.stock} left)`).join(', ')} need replenishment soon.`
+            : 'All catalog products have healthy shelf stock levels (> 10 units).',
+          badge: lowStockItems.length > 0 ? 'Action Needed' : 'Stock OK',
+          color: lowStockItems.length > 0 ? 'text-terracotta-700 bg-terracotta-50 border-terracotta-200' : 'text-forest-700 bg-forest-50 border-forest-200',
+          actionBtn: lowStockItems.length > 0
+            ? `<button onclick="restockAllLowItems()" class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-700 text-white text-[11px] font-bold transition">+10 Restock All Low Items</button>`
+            : ''
+        }
+      ];
+
+      document.getElementById('business-insights-grid').innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-white dark:bg-stone-900 border border-stoneline dark:border-stone-800 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.color}">${c.badge}</span>
+            <h4 class="text-sm font-extrabold text-charcoal dark:text-white mt-2">${c.title}</h4>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">${c.body}</p>
+          </div>
+          ${c.actionBtn || ''}
+        </div>
+      `).join('');
+    }
+
+    function refreshAllViews() {
+      updateLowStockBadge();
+      renderDashboardView();
+      renderPOSView();
+      renderStockTable();
+      renderETLView();
+      renderSalesLedger();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MANUAL BUSINESS DATA ENTRY & COMPLETE LEDGER MANAGEMENT
+    // =========================================================================
+    function autofillManualEntryFromCatalog() {
+      const skuId = document.getElementById('entry-catalog-picker').value;
+      const item = state.catalog.find(c => c.id === skuId);
+      if (!item) return;
+      document.getElementById('entry-product').value = item.product;
+      document.getElementById('entry-category').value = item.category;
+      document.getElementById('entry-price').value = item.price;
+      document.getElementById('entry-cost').value = item.cost;
+    }
+
+    function handleManualSaleEntry(e) {
+      e.preventDefault();
+      const dateStr = document.getElementById('entry-date').value;
+      const category = document.getElementById('entry-category').value;
+      const product = document.getElementById('entry-product').value.trim();
+      const qty = parseInt(document.getElementById('entry-qty').value, 10) || 1;
+      const price = parseFloat(document.getElementById('entry-price').value) || 0;
+      const rawCost = parseFloat(document.getElementById('entry-cost').value);
+      const unitCost = !isNaN(rawCost) && rawCost >= 0 ? rawCost : Math.round(price * 0.68);
+      const paymentMode = document.getElementById('entry-payment').value;
+
+      if (!dateStr || !product || price <= 0) {
+        showToast('Please fill valid date, product name, and unit price.', 'error');
+        return;
+      }
+
+      const billId = `INV-${Math.floor(10000 + Math.random() * 90000)}`;
+      const totalSales = Math.round(qty * price);
+      const totalProfit = Math.round(qty * (price - unitCost));
+
+      // Deduct stock if matching catalog SKU exists
+      const matched = state.catalog.find(c => c.product.toLowerCase() === product.toLowerCase());
+      if (matched) {
+        matched.stock = Math.max(0, matched.stock - qty);
+        localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(state.catalog));
+      }
+
+      state.records.push({
+        id: billId,
+        date: dateStr,
+        month: dateStr.slice(0, 7),
+        sku: matched ? matched.id : 'MAN-01',
+        product,
+        category,
+        quantity: qty,
+        unitPrice: price,
+        unitCost,
+        totalSales,
+        totalProfit,
+        paymentMode
+      });
+      state.records.sort((a, b) => a.date.localeCompare(b.date));
+
+      state.etl.rawCount += 1;
+      state.etl.cleanCount = state.records.length;
+      state.etl.logs.push(`[MANUAL] Added ${billId}: ${product} ×${qty} (${fmtINRExact(totalSales)}) on ${dateStr}.`);
+
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEY_ETL, JSON.stringify(state.etl));
+
+      document.getElementById('entry-product').value = '';
+      document.getElementById('entry-catalog-picker').value = '';
+      populateDynamicFilters();
+      refreshAllViews();
+      showToast(`Invoice ${billId} (${fmtINRExact(totalSales)}) added & BI Dashboard updated!`, 'success');
+    }
+
+    function deleteSaleRecord(indexInReversed) {
+      const actualIdx = state.records.length - 1 - indexInReversed;
+      const removed = state.records[actualIdx];
+      if (!removed) return;
+      state.records.splice(actualIdx, 1);
+      state.etl.cleanCount = state.records.length;
+      state.etl.logs.push(`[EDIT] Deleted record ${removed.id} (${removed.product}).`);
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEY_ETL, JSON.stringify(state.etl));
+      refreshAllViews();
+      showToast(`Removed bill ${removed.id} from store records.`, 'info');
+    }
+
+    function startFreshEmptyWorkspace() {
+      state.records = [];
+      state.etl = {
+        sourceName: 'Fresh Business Workspace (Empty)',
+        rawCount: 0,
+        nullOrInvalidFixed: 0,
+        duplicatesRemoved: 0,
+        cleanCount: 0,
+        logs: ['[INIT] Cleared sample demo bills. Ready for your own business invoices, POS sales, or CSV upload.']
+      };
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEY_ETL, JSON.stringify(state.etl));
+      refreshAllViews();
+      showToast('Demo sales cleared! Add your own bills, POS sales, or upload your store CSV.', 'info');
+    }
+
+    function renderSalesLedger() {
+      const tbody = document.getElementById('ledger-tbody');
+      const countEl = document.getElementById('ledger-total-count');
+      if (!tbody) return;
+      if (countEl) countEl.textContent = fmtNum(state.records.length);
+
+      const q = (document.getElementById('ledger-search')?.value || '').toLowerCase();
+      const reversed = [...state.records].reverse();
+
+      const rows = reversed.map((r, revIdx) => ({ r, revIdx })).filter(({ r }) => {
+        if (!q) return true;
+        return r.id.toLowerCase().includes(q) ||
+               r.product.toLowerCase().includes(q) ||
+               r.category.toLowerCase().includes(q) ||
+               r.date.includes(q);
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-stone-400 font-semibold">No sales bills recorded yet. Use the form above, Quick Billing POS, or CSV Upload to add your business data.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 120).map(({ r, revIdx }) => `
+        <tr class="hover:bg-ivory/70 dark:hover:bg-stone-800/40">
+          <td class="py-2.5 px-4 font-mono font-bold text-stone-500">${r.id}</td>
+          <td class="py-2.5 px-4 font-mono">${r.date}</td>
+          <td class="py-2.5 px-4 font-bold text-charcoal dark:text-white">${r.product}</td>
+          <td class="py-2.5 px-4 text-stone-500">${r.category}</td>
+          <td class="py-2.5 px-4 text-right font-mono">${r.quantity}</td>
+          <td class="py-2.5 px-4 text-right font-mono">${fmtINRExact(r.unitPrice)}</td>
+          <td class="py-2.5 px-4 text-right font-mono font-bold text-charcoal dark:text-stone-200">${fmtINRExact(r.totalSales)}</td>
+          <td class="py-2.5 px-4 text-right font-mono font-semibold text-forest-700 dark:text-forest-400">${fmtINRExact(r.totalProfit || 0)}</td>
+          <td class="py-2.5 px-4 text-stone-500">${r.paymentMode || 'UPI / QR Scan'}</td>
+          <td class="py-2.5 px-4 text-center">
+            <button onclick="deleteSaleRecord(${revIdx})" title="Delete Record" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold transition">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CSV UPLOAD, ETL VIEW, EXPORT, THEME & TOAST UTILITIES
+    // =========================================================================
+    function renderETLView() {
+      if (!state.etl) return;
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('etl-raw-count', fmtNum(state.etl.rawCount));
+      setTxt('etl-null-count', fmtNum(state.etl.nullOrInvalidFixed));
+      setTxt('etl-dup-count', fmtNum(state.etl.duplicatesRemoved));
+      setTxt('etl-clean-count', fmtNum(state.etl.cleanCount));
+      setTxt('etl-source-label', `Source: ${state.etl.sourceName}`);
+
+      const logBox = document.getElementById('etl-log-lines');
+      if (logBox) {
+        logBox.innerHTML = state.etl.logs.slice(-8).map(line => `<div>&gt; ${line}</div>`).join('');
+      }
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target?.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) {
+            showToast('CSV file appears empty or missing data rows.', 'error');
+            return;
+          }
+
+          const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+          const idxDate = headers.findIndex(h => h.includes('date'));
+          const idxProd = headers.findIndex(h => h.includes('prod') || h.includes('item'));
+          const idxCat = headers.findIndex(h => h.includes('cat') || h.includes('dept'));
+          const idxQty = headers.findIndex(h => h.includes('qty') || h.includes('quant'));
+          const idxPrice = headers.findIndex(h => h.includes('price') || h.includes('rate'));
+          const idxPay = headers.findIndex(h => h.includes('pay') || h.includes('mode'));
+
+          const parsedRows = lines.slice(1).map((line, i) => {
+            const cols = line.split(',').map(c => c.trim());
+            return {
+              id: `CSV-${1000 + i}`,
+              date: idxDate >= 0 ? cols[idxDate] : cols[0],
+              product: idxProd >= 0 ? cols[idxProd] : cols[1],
+              category: idxCat >= 0 ? cols[idxCat] : (cols[2] || 'Groceries & Staples'),
+              quantity: idxQty >= 0 ? cols[idxQty] : cols[3],
+              unitPrice: idxPrice >= 0 ? cols[idxPrice] : cols[4],
+              paymentMode: idxPay >= 0 ? cols[idxPay] : 'UPI / QR Scan'
+            };
+          });
+
+          const { cleaned, etlSummary } = runDataCleaningPipeline(parsedRows, file.name);
+          state.records = cleaned;
+          state.etl = etlSummary;
+          populateDynamicFilters();
+          refreshAllViews();
+          showToast(`Imported ${cleaned.length} clean bills from "${file.name}"!`, 'success');
+        } catch (err) {
+          showToast('Error parsing CSV file. Please verify column format.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSampleCSVTemplate() {
+      const sampleRows = [
+        'Date,Product,Category,Quantity,Unit_Price,Payment_Mode',
+        '2026-11-05,Basmati Rice 5kg,Groceries & Staples,3,649,UPI / QR Scan',
+        '2026-11-12,Fast USB-C GaN Charger 33W,Electronics & Accessories,2,1199,Debit / Credit Card',
+        '2026-12-01,Full Cream Milk 1L,Dairy & Bakery,6,68,Cash',
+        '2026-12-02,Aloe Vera Hydrating Face Wash,Personal Care & Beauty,2,245,UPI / QR Scan',
+        '2026-12-02,,Groceries & Staples,2,150,Cash',
+        '2026-12-01,Full Cream Milk 1L,Dairy & Bakery,6,68,Cash'
+      ].join('\n');
+
+      const blob = new Blob([sampleRows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample_retail_sales_template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sample CSV template (includes test dirty rows for ETL demo).', 'info');
+    }
+
+    function exportFilteredCSV() {
+      const filtered = getFilteredRecords();
+      const header = 'Bill_ID,Date,Month,SKU,Product,Category,Quantity,Unit_Price,Total_Sales,Total_Profit,Payment_Mode';
+      const rows = filtered.map(r =>
+        `"${r.id}","${r.date}","${r.month}","${r.sku}","${r.product}","${r.category}",${r.quantity},${r.unitPrice},${r.totalSales},${r.totalProfit || 0},"${r.paymentMode || 'UPI / QR Scan'}"`
+      );
+      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `retail_bi_sales_report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filtered.length} filtered sales records to CSV!`, 'success');
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      renderDashboardView();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-forest-800 text-white border-forest-600',
+        error: 'bg-rose-800 text-white border-rose-600',
+        info: 'bg-charcoal text-white border-stone-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    window.onload = function () {
+      initApp();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
